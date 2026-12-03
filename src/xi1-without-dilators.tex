@@ -1,0 +1,628 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\input{macros}
+\newunicodechar{ℕ}{\ensuremath{\mathbb N}}\newunicodechar{φ}{\ensuremath{\varphi}}\newunicodechar{ψ}{\ensuremath{\psi}}
+\newunicodechar{θ}{\ensuremath{\theta}}\newunicodechar{₀}{\ensuremath{_0}}
+\title{Girard's $\Xi_1$ without dilators}
+% The date is stated here once; the PDF and the web page both take it from this line.
+\newcommand{\paperversion}{2026-12-03}
+\date{\paperversion}
+\begin{document}
+\maketitle
+\newcommand{\Xo}{\Xi_1}
+\newcommand{\Xp}{\Xi'_1}
+\newcommand{\dz}[1]{\delta^0_{#1}}
+\newcommand{\tl}{\triangleleft}
+\newcommand{\Dil}{\mathrm{Dil}}
+\newcommand{\Pre}{\mathrm{Pre}}
+\newcommand{\hgt}{\operatorname{hgt}}
+\newcommand{\rk}{\operatorname{rk}}
+
+\begin{frontnote}\head{Abstract} For an infinite ordinal $\alpha$, Girard's $\Xo(\alpha)$ is the supremum of
+$|D(\alpha)|$ over the recursive dilators $D$. It equals the supremum of the heights of $\tl$ in expansions of $(\alpha,
+<)$ satisfying a first-order sentence that forces $\tl$ to be well-founded whenever $<$ is a well-order. Inside $L$,
+it equals the supremum of the heights at $L_{\alpha}$ of the parameter-free $\Sigma_1$ relations that are
+well-founded in $L$, equivalently in $L_{\sigma_0}$ for the least stable $\sigma_0$, or on the levels of one
+$\Sigma^1_1$ class containing $\alpha$. A parameter is allowed when a $\Sigma^1_1$ property guarantees
+well-foundedness. Requiring well-foundedness only at $L_{\alpha}$ gives $\dz{\alpha}$, which first differs at
+Ressayre's $p_0$; parameters without the guarantee give a larger value just above the least non-$\beta$-definable
+ordinal. The upper bounds come from the tree in Girard's proof of $\beta$-completeness, and several statements are
+close to results of Girard, Ressayre and Kechris.
+\end{frontnote}
+
+\begin{frontnote}\head{Provenance} Written proofs by an AI system, not checked by a person; the upper bound in
+Theorem 1, for sentences in Skolem normal form, is formalised in Lean (Appendix). Novelty is not established
+(Section 7).
+\end{frontnote}
+
+\section{Introduction}
+% key-steps: Lemma 3.2, Theorem 1
+
+Girard's dilators are the functors on linear orders that preserve direct limits and pullbacks and send well-orders
+to well-orders; a predilator need not send well-orders to well-orders (Section 2.1). For an infinite ordinal
+$\alpha$ let
+\[ \Xo(\alpha) = \sup\{|D(\alpha)| : D \text{ a recursive dilator}\}, \]
+where $|W|$ is the order type of a well-order $W$. The notation is Girard's: in Volume 2 of his book $\Xi_1$ is the
+sum of all recursive dilators (Corollary 11.B.7), and its value at $\alpha$ is this supremum. $\Xo(\alpha)$ is the
+least ordinal above $\alpha$ closed under every recursive dilator (Lemma 2.1). Girard showed that $\Xo(\alpha)$ is
+the next admissible ordinal $\alpha^+$ whenever $\alpha$ and all smaller ordinals are $\beta$-definable (Theorem
+11.B.6 and Corollary 11.B.7), and Ressayre (1982) characterised the countable $\alpha$ with $\Xo(\alpha) = \alpha^+$
+(Girard, Theorem 11.B.11). Beyond those ordinals, $\Xo(\alpha)$ is defined by a quantifier over all recursive
+dilators, and the set of indices of recursive dilators is $\Pi^1_2$-complete (Girard, Volume 2, Theorem
+10.1.26 (ii)). This paper restates
+$\Xo(\alpha)$ in terms that do not mention dilators: first-order sentences over $(\alpha, <)$, and relations
+definable over the constructible hierarchy.
+
+\subsection{Results}
+
+A \emph{$\Sigma^1_1$ class} is a class of ordinals of the form $\{\beta : (\beta, <) \models \exists
+\vec R\, \theta(\vec R)\}$ with $\theta$ first-order; an \emph{expansion} of a linear order $(A, <)$ is a
+structure $(A, <, \vec R)$. For an infinite ordinal $\alpha$, $\eta(\alpha)$ is the least ordinal $\eta$ such that
+some $\Sigma^1_1$ class containing $\alpha$ is a subset of $\eta$, and $\eta(\alpha) = \infty$ if there is none. For
+a binary relation $\tl$, $\rk_{\tl}$ is its rank function and $\hgt(\tl) = \sup\{\rk_{\tl}(x) + 1 : x$ in the field
+of $\tl\}$ its height, $0$ for the empty relation; we put $\hgt(\tl) = \infty$ if $\tl$ is not well-founded. A
+well-ordering with at least two elements has height equal to its order type; well-orderings with fewer elements
+never matter below, since every supremum considered is infinite. For a formula $\varphi(x, y, z)$, a set $q$ and an ordinal
+$\beta$ with $q \in L_{\beta}$, $\varphi^{\beta}_q$ is the relation $\{(x, y) \in L_{\beta}^2 : L_{\beta} \models
+\varphi(x, y, q)\}$ and $\varphi^L_q = \bigcup_{\beta} \varphi^{\beta}_q$; without a parameter we write
+$\varphi^{\beta}$ and $\varphi^L$. $\sigma_0$ is the least ordinal such that $L_{\sigma_0}$ is a
+$\Sigma_1$-elementary substructure of $L$ (the least stable ordinal, Girard's notation; it is $\delta^1_2$).
+
+\begin{statement}\head{Theorem 1} Let $\alpha$ be an infinite ordinal. Then $\Xo(\alpha)$ is the supremum of
+$\hgt(\tl^{\mathfrak A})$ over all first-order sentences $\theta$, in a finite language containing $<$ and a binary
+relation symbol $\tl$, such that $\tl$ is well-founded in every model of $\theta$ whose order $<$ is a well-order,
+and over all expansions $\mathfrak A$ of $(\alpha, <)$ that satisfy $\theta$. Each of these heights is smaller than
+$\Xo(\alpha)$.
+\end{statement}
+
+The next two statements keep predilators but replace the $\Pi^1_2$ condition ``$F$ is a dilator'' by a condition on
+a $\Sigma^1_1$ class or on one ordinal. Theorem 2 is part (a) of Theorem 2 of the companion paper [NCP].
+
+\begin{statement}\head{Theorem 2} (criterion) Let $\alpha$ be an infinite ordinal and $F$ a recursive predilator
+with $F(\alpha)$ well-ordered. Then $|F(\alpha)| < \Xo(\alpha)$ if and only if $F(\beta)$ is well-ordered for
+every $\beta$ in some $\Sigma^1_1$ class containing $\alpha$.
+\end{statement}
+
+\begin{statement}\head{Theorem 3} Let $\alpha$ be an infinite ordinal. Then $\Xo(\alpha)$ is the supremum of
+$|F(\alpha)|$ over the recursive predilators $F$ such that $F(\beta)$ is well-ordered for every $\beta <
+\eta(\alpha)$.
+\end{statement}
+
+Inside $L$ the sentences become $\Sigma_1$ formulas, and parameters may be added under a condition.
+
+\begin{statement}\head{Theorem 4} Let $\alpha$ be an infinite ordinal, $\varphi(x, y, z)$ a $\Sigma_1$ formula and
+$p \in L_{\alpha}$. Suppose that there is a first-order sentence $\chi$ in a finite language $\{\in, c, \vec R\}$
+such that $(L_{\alpha}, \in, p)$, with $p$ interpreting $c$, has an expansion satisfying $\chi$, and such that
+$\varphi^{\beta}_q$ is well-founded for every infinite ordinal $\beta$ and every $q \in L_{\beta}$ for which
+$(L_{\beta}, \in, q)$ has an expansion satisfying $\chi$. Then $\hgt(\varphi^{\alpha}_p) < \Xo(\alpha)$.
+\end{statement}
+
+\begin{statement}\head{Theorem 5} Let $\alpha$ be an infinite ordinal.
+\begin{itemize}
+\item[(a)] (global form) $\Xo(\alpha) = \sup\{\hgt(\varphi^{\alpha}) : \varphi$ a parameter-free $\Sigma_1$
+  formula with $\varphi^L$ well-founded$\}$.
+\item[(b)] For a parameter-free $\Sigma_1$ formula $\varphi$, $\varphi^L$ is well-founded if and only if
+  $\varphi^{\sigma_0}$ is.
+\item[(c)] (local form) In (a), ``$\varphi^L$ well-founded'' may be replaced by ``$\varphi^{\beta}$ well-founded
+  for every infinite $\beta$ in some $\Sigma^1_1$ class containing $\alpha$'', and, when $\eta(\alpha) < \infty$, by
+  ``$\varphi^{\eta(\alpha)}$ well-founded''.
+\end{itemize}
+\end{statement}
+
+Both requirements in Theorem 5 are needed: no parameters, and well-foundedness beyond
+$L_{\alpha}$. Write $\dz{\alpha}$ for the supremum of the order types of the well-orderings of subsets of $L_{\alpha}$
+that are $\Sigma_1$-definable over $L_{\alpha}$ without parameters [NCP, Section 2.5], and let $\sigma$ be the
+least ordinal that is not $\beta$-definable (Section 2.2). Ressayre's $p_0$ is the least ordinal that is not
+$\Sigma_1$-definable from $\lambda$ in $L_{\lambda^+}$, where $\lambda$ is the least ordinal uncountable in
+$L_{\lambda^+}$ (Ressayre, proof of IV.7; $p_0 < \lambda$). Between $p_0$ and $\sigma_0$ the functions $\dz{}$ and $\Xo$
+agree at some ordinals and differ at others; [NCP, Theorem 2 (b)] gives a criterion.
+
+\begin{statement}\head{Proposition 6} Let $\alpha$ be an infinite ordinal.
+\begin{itemize}
+\item[(a)] (well-founded at $L_{\alpha}$ only) $\dz{\alpha} = \sup\{\hgt(\varphi^{\alpha}) : \varphi$ a
+  parameter-free $\Sigma_1$ formula with $\varphi^{\alpha}$ well-founded$\}$. The least $\alpha$ with $\dz{\alpha}
+  \ne \Xo(\alpha)$ is Ressayre's ordinal $p_0$ [NCP, Corollary 5], and $\dz{\alpha} = \Xo(\alpha)$ for every
+  $\alpha \ge \sigma_0$.
+\item[(b)] (parameters without the condition of Theorem 4) Let $\Xi^{\mathrm{par}}(\alpha) = \sup\{\hgt(\varphi^{\alpha}_p) :
+  p \in L_{\alpha},\ \varphi$ a $\Sigma_1$ formula with $\varphi^L_p$ well-founded$\}$. Then
+  $\Xi^{\mathrm{par}}(\alpha) = \sigma^+ > \Xo(\alpha)$ for $\sigma < \alpha < \Xo(\sigma)$, and
+  $\Xi^{\mathrm{par}}(d) = (\sigma^2)^+ > \Xo(d)$ at $d = \Xo(\sigma^2)$, where $\sigma^2$ (a name, not a square) is
+  Aguilera's least ordinal that is $\Sigma^1_1$-reflecting on the $\Sigma^1_1$-reflecting ordinals [NCP, Theorem 7 and
+  Remark 11.11].
+\end{itemize}
+\end{statement}
+
+The reason for (b) is that a parameter can freeze the relation: if $\varphi(x, y, W)$ is the formula $(x, y) \in
+W$, every level containing $W$ interprets it as $W$, so $\varphi^L_W = W$, and well-foundedness on all of $L$ only
+says that $W$ is well-founded; likewise a real parameter $y$ and the formula ``an oracle computation from $y$ accepts
+$(x, x')$'' define the same $y$-recursive relation at every level containing $y$. Such well-orderings reach $\omega_1^y$,
+the least ordinal that is not the order type of a $y$-recursive well-ordering, and the reals used in the proof have
+$\omega_1^y$ above $\Xo(\alpha)$. For these relations Theorem 4 shows that no sentence $\chi$ as in its hypothesis
+holds.
+
+\subsection{Overview and sources}
+
+The upper bound in Theorem 1 uses the tree of Lemma 3.2, taken from [NCP] and going back to Girard: a first-order
+sentence and a binary relation give a recursive set of finite patterns; labelled by elements of an order, the
+patterns form a tree that searches for a model of the sentence on a suborder together with a descending sequence in
+the relation. A branch gives such a model; the subtree of nodes
+that follow a fixed model on $\alpha$ gives the rank bound. Lemma 3.1 turns the tree into a recursive predilator by
+the Kleene--Brouwer order, and it is a dilator exactly when no model with a well-ordered $<$ has a descending
+sequence. The lower bound in Theorem 1 presents $D(\alpha)$ on the domain $\alpha$ (Lemma 3.3 (C)). Theorems 2--5
+choose the sentence: a $\Sigma^1_1$ class, or Girard's sentence that forces the model to be $L_{\beta}$ (Lemma 3.3
+(L)); Theorem 5 (b) adds $\Sigma_1$-elementarity of $L_{\sigma_0}$ in $L$, and Proposition 6 uses comparisons and real
+codes from [NCP].
+
+This is the mechanism of Girard's $\beta$-completeness theorem (Volume 2, Theorem 10.1.22, which he dates 1978):
+truth in all models with a well-ordered sort has a recursive functorial proof. Theorem 1 is close to that theorem
+together with the linearisation of $\beta$-proofs into dilators, and the proofs of Theorems 2 and 4 are the moves of
+the proofs of Ressayre's Theorem IV.6 and Girard's Theorem 11.B.6. At countably infinite $\alpha$ the upper bound in
+Theorem 1 also follows from Kechris's boundedness theorem for $\Sigma^1_1$-bounded functions (1991, Theorem 1), and
+his Corollary 8, which he attributes to Girard and Ressayre, bounds at $\sigma_0$ the well-founded relations on
+$\omega$ given by $\Sigma_1$ formulas over $L$, through their restrictions to the countable levels of $L$; this is a
+close antecedent of the upper bound in Theorem 5 (a). Section 7 lists, statement by statement, where
+similar results appear. We did not find the supremum identity of Theorem 1 at every infinite ordinal, the parameter
+condition of Theorem 4, the exact global and local forms of Theorem 5 (a), (c), or Proposition 6 (b) in the sources
+we checked.
+
+\section{Preliminaries}
+
+\subsection{Recursive predilators and dilators}
+
+We use Girard's normal form (Girard 1981, Theorem 2.3.12 and Remarks 2.3.13), as in [NCP, Section 2.1]. A
+\emph{recursive predilator} $P$ is given by a recursive set of \emph{traces}, a recursive \emph{arity} function on
+the traces, and a recursive \emph{comparison}, which assigns one of $<$, $=$, $>$ to two traces together with an
+order pattern of an increasing tuple of the arity of the first and one of the arity of the second. For a linear order
+$b$, $P(b)$ is the set of pairs $(z, s)$ of a trace $z$ and an increasing tuple $s$ from $b$ of the arity of $z$,
+ordered by the comparison; it is required that $P(b)$ is a strict linear order for every $b$, and that $P(f)(w)
+\le P(g)(w)$ whenever $f \le g$ are embeddings (Girard 1981, Definition 4.4.1(iii)). A \emph{recursive dilator} is
+a recursive predilator $D$ with $D(b)$ well-ordered for every well-order $b$. If $b \subseteq b'$ then $P(b)$ is a
+suborder of $P(b')$, so the ordinals at which $P$ is well-ordered form an initial segment. $\Pre$ and $\Dil$ are the
+sets of indices of recursive predilators and of recursive dilators. Sums and compositions of recursive
+(pre)dilators are recursive (pre)dilators, and so is $P + 1$; so the supremum defining $\Xo(\alpha)$ is not attained.
+
+\begin{statement}\head{Lemma 2.1} [NCP, Lemma 2.1] $\Xo(\alpha)$ is the least closure point of the recursive
+dilators above $\alpha$: the least $\kappa > \alpha$ with $|D(\beta)| < \kappa$ for every $\beta < \kappa$ and every
+recursive dilator $D$. Hence $\Xo(\beta) = \Xo(\alpha)$ whenever $\alpha \le \beta < \Xo(\alpha)$.
+\end{statement}
+
+\begin{proof} The dilator $\mathrm{Id} + 1$ gives $\alpha < \Xo(\alpha)$. Let $\beta < \Xo(\alpha)$ and $D_2 \in
+\Dil$, and pick $D_1 \in \Dil$ with $\beta < |D_1(\alpha)|$. The inclusion of $\beta$ into $|D_1(\alpha)|$ gives
+$|D_2(\beta)| \le |(D_2 \circ D_1)(\alpha)| < \Xo(\alpha)$, so $\Xo(\alpha)$ is a closure point. If $\kappa >
+\alpha$ is a closure point then $|D(\alpha)| < \kappa$ for every $D \in \Dil$, so $\Xo(\alpha) \le \kappa$. If
+$\alpha \le \beta < \Xo(\alpha)$, every closure point above $\beta$ is above $\alpha$ and $\Xo(\alpha)$ is one, so the
+least closure point above $\beta$ is $\Xo(\alpha)$.
+\end{proof}
+
+\subsection{\texorpdfstring{$\Sigma^1_1$ classes and $\beta$-definability}{Sigma11 classes and beta-definability}}
+
+Constants and function symbols may occur in the sentence $\theta$ that defines a $\Sigma^1_1$ class; they stand
+for relation symbols with the axioms that make them graphs. $\Sigma^1_1$ classes are closed under finite unions and
+intersections, and the class of infinite ordinals is $\Sigma^1_1$. Following Ressayre (1982, pp.\ 253 and 266), an
+ordinal is \emph{$\beta$-definable} if it is the only element of a $\Sigma^1_1$ class, and
+\emph{$\beta^-$-definable} if it is the least element of one; Girard (Definition 11.B.4) defines
+$\beta$-definability through theories all of whose $\beta$-models have the same ordinal sort, and calls the second
+notion weakly $\beta$-definable (Remark 11.B.5). The least infinite ordinal at which a recursive predilator is
+not well-ordered, if there is one, is $\beta^-$-definable; conversely, for every infinite $\beta^-$-definable $r$
+there is a recursive predilator that is well-ordered exactly at the ordinals below $r$ (Ressayre III.7 for
+his primitive recursive functors, which give the same suprema [NCP, Corollary 5]; Girard 11.B.5 (ii); [NCP, Lemma 3.4]). A predilator can fail already at a finite ordinal, which is why the
+first statement speaks of the least infinite failure. The least ordinal $\sigma$ that is not $\beta$-definable is the least $\Sigma^1_1$-reflecting ordinal
+(Ressayre III.10); we use only the definition just given.
+
+If $\alpha$ is $\beta$-definable then $\eta(\alpha) = \alpha + 1$. If $\alpha$ belongs to no $\Sigma^1_1$ class
+that is a set, then $\eta(\alpha) = \infty$.
+
+\subsection{The constructible hierarchy}
+
+We use: $L_{\beta} \subseteq L_{\gamma}$ for $\beta \le \gamma$, each $L_{\beta}$ is transitive, and for limit
+$\beta$ every finite sequence of elements of $L_{\beta}$ is in $L_{\beta}$. A $\Sigma_1$ formula true in $L_{\beta}$
+of elements of $L_{\beta}$ is true in $L_{\gamma}$ for $\gamma \ge \beta$; hence $\varphi^{\beta}_q \subseteq
+\varphi^{\gamma}_q$ for $\Sigma_1$ formulas $\varphi$. Well-foundedness of a set relation $R \in L$ is absolute
+between $L$ and $V$: if $L$ has a rank function for $R$, it is one in $V$; if $L$ has a descending sequence, it is one
+in $V$; and $L$ has one or the other. $\sigma_0$ exists and is countable; $L_{\sigma_0} \prec_1 L$ means that every
+$\Sigma_1$ sentence with parameters in $L_{\sigma_0}$ that is true in $L$ is true in $L_{\sigma_0}$ (Ressayre III.3
+uses $L$; Girard, Remark 11.B.5 (iii), defines $\sigma_0$ with $V$ in place of $L$, which gives the same ordinal by
+Shoenfield absoluteness).
+
+\section{The tree of a sentence}
+
+This section repeats, with shortened proofs, the tools of [NCP, Section 3]. A \emph{pattern} of length $n$
+consists of rows $(k_i, m_i)$, $i < n$, with a tag $k_i \in \omega$ and a number $m_i$ of slots, together with a
+total preorder on the set of all slots. A \emph{pattern set} $\mathcal S$ contains the empty pattern and is closed
+under restriction to initial rows. For a linear order $b$, $\mathcal S(b)$ is the tree of the finite sequences
+$((k_i, \vec a_i))_{i < n}$ with $\vec a_i \in b^{m_i}$ whose pattern, given by the tags, the lengths and the order of
+the labels in $b$, is in $\mathcal S$. Rows $(k, \vec a)$ with $\vec a \in b^m$ are ordered first by the code of
+$(k, m)$ and then lexicographically. $P_{\mathcal S}(b)$ is the set of nodes of $\mathcal S(b)$ in the
+Kleene--Brouwer order: $s$ is below $s'$ if $s$ properly extends $s'$, or $s$ has the smaller row at the first place
+where they differ. The rank of a node $s$ is $\sup\{\rk(s') + 1 : s'$ a child of $s\}$, and $\infty$ if an
+infinite branch passes through $s$; $\rk \mathcal S(b)$ is the rank of the root.
+
+\begin{statement}\head{Lemma 3.1} [NCP, Lemma 3.1] If $\mathcal S$ is recursive then $P_{\mathcal S}$ is a
+recursive predilator. For a well-order $b$, $P_{\mathcal S}(b)$ is well-ordered if and only if $\mathcal S(b)$ has
+no infinite branch, and then $|P_{\mathcal S}(b)| \ge \rk \mathcal S(b) + 1$.
+\end{statement}
+
+\begin{proof} A trace is a pattern in $\mathcal S$ and a node is a trace with the increasing tuple of its distinct
+labels; the Kleene--Brouwer comparison of two nodes depends only on the two patterns and the order pattern of the two
+tuples. A branch gives a descending sequence of its initial segments. If $b$ is a well-order, the rows are well-ordered,
+since each block of rows with a fixed code of $(k, m)$ is, and the blocks follow the order of $\omega$. If moreover
+there is no branch, the nodes extending $s$ are the ordered sum of the corresponding sets for the children of $s$, followed by $s$, a
+well-order of type at least $\rk(s) + 1$ by induction on the rank. The monotonicity condition is checked in [NCP].
+\end{proof}
+
+\begin{statement}\head{Lemma 3.2} [NCP, Lemma 3.2] Let $\theta$ be a first-order sentence in a finite language
+$\{<, \vec R\}$ and $\tl$ a binary relation symbol of $\vec R$. There is a recursive pattern set $\mathcal S_{\theta,
+\tl}$ such that for every linear order $b$:
+\begin{itemize}
+\item[(i)] if $\mathcal S_{\theta, \tl}(b)$ has an infinite branch, then some nonempty $A \subseteq b$ has an
+  expansion of $(A, <)$ satisfying $\theta$ in which $\tl$ has an infinite descending sequence;
+\item[(ii)] for every nonempty $A \subseteq b$ and every expansion $\mathfrak A$ of $(A, <)$ satisfying $\theta$,
+  $\rk \mathcal S_{\theta, \tl}(b) \ge \hgt(\tl^{\mathfrak A})$.
+\end{itemize}
+\end{statement}
+
+\begin{proof} Put $\theta$ in Skolem normal form $\forall \vec x\, \exists \vec y\, \theta_0$, with further relation
+symbols and $\theta_0$ quantifier-free. Row $i$ of a pattern has slots for labels $(x_i, \vec w_i)$, and its tag
+is a truth assignment $\Delta_i$ to the atomic formulas, other than those of $<$, among the slots of rows $\le i$.
+A pattern is in $\mathcal S_{\theta, \tl}$ if for each row $i$: (a) $\Delta_i$ extends $\Delta_{i-1}$ and respects
+equal labels; (b) for the $i$-th tuple $\mathbf v_i$ of a fixed recursive list of tuples of slots, in which each tuple
+occurs infinitely often, if every slot of $\mathbf v_i$ is the first slot of row $i$ or lies in a row before $i$,
+then $\theta_0(\mathbf v_i, \vec w_i)$ holds under $\Delta_i$ and the order pattern; (c) for $i \ge 1$, $\Delta_i$ makes $x_i \tl x_{i-1}$ true.
+
+(i) Along a branch the assignments fit together into a structure on the set $A$ of labels; every instance of
+$\theta_0$ is tested and has its witnesses, and the first labels descend in $\tl$.
+
+(ii) Call a node true if its labels are in $A$ and its tags are the diagram of a fixed Skolem expansion of
+$\mathfrak A$. A true node whose last first label is $x$ has, for each $x' \tl x$ in $A$, a true child with last
+first label $x'$, and the root has one for each $x \in A$: choose $x'$ first, which fixes the arguments of the
+instance tested in the new row (no argument is a witness slot of that row), take its witnesses from the Skolem
+expansion, and fill any other slots with elements of $A$. If $\tl^{\mathfrak A}$ is well-founded, induction along it
+shows that such a node has rank at least $\rk_{\tl}(x)$, so the root has rank at least $\hgt(\tl^{\mathfrak A})$. If
+it is not, the true nodes along a descending sequence form a branch, and the rank of the root is $\infty$.
+\end{proof}
+
+For example, if $\theta$ says that $\tl$ is $<$, then at $b = \omega$ the tree has no branch and the root has rank
+at least $\omega$: a true node with last first label $n$ has a true child for each $m < n$ [NCP, Example 3.A].
+
+\begin{statement}\head{Lemma 3.3} [NCP, Lemma 3.3 (C), (L)] There are first-order sentences $\theta_c$ and
+$\theta_L$ in finite languages extending $\{<\}$, with $\theta_L$ containing $\theta_c$ as a conjunct and having a
+binary relation symbol $E$, such that for every well-order $A$:
+\begin{itemize}
+\item[(C)] $A$ has an expansion satisfying $\theta_c$ if and only if $A$ is infinite. For each $P \in \Pre$ there
+  are formulas $\mathrm{dom}_P(x)$ and $x <_P y$, primitive recursive in the index, such that in every such
+  expansion there is a map from $\{x : \mathrm{dom}_P(x)\}$ onto $P(A)$ with $x <_P y$ if and only if the image of
+  $x$ is below the image of $y$.
+\item[(L)] $A$ has an expansion satisfying $\theta_L$ if and only if $A$ is infinite, and in every such expansion
+  $(A, E)$ is isomorphic to $(L_{\beta}, \in)$, where $\beta$ is the order type of $A$.
+\end{itemize}
+\end{statement}
+
+In (C), the elements with finitely many predecessors form a copy of $(\omega, +, \cdot)$ and every finite sequence
+of elements is coded by an element; $\mathrm{dom}_P$ picks the codes of pairs of a trace and an increasing tuple, and
+several codes may denote one element of $P(A)$. The proof is in [NCP, Appendix A]. Part (L) plays the role of the theory $T_0$ in Girard's proof of Theorem 11.B.6;
+in his formulation $T_0$ has, for each $\alpha$, exactly one $\beta$-model with ordinal sort $\alpha$, and its
+set-theoretic part is $(L_{\alpha}, \in)$.
+
+\section{The general form}
+
+\begin{proof}[Proof of Theorem 1] \emph{Each height is below $\Xo(\alpha)$.} Let $\theta$ be as in the theorem,
+with constants and function symbols replaced by their graphs (Section 2.2), and $\mathcal S = \mathcal S_{\theta,
+\tl}$. If $\mathcal S(b)$ had an infinite branch for an ordinal $b$, Lemma 3.2 (i)
+would give $A \subseteq b$ and an expansion of $(A, <)$ satisfying $\theta$ in which $\tl$ is not well-founded; but
+$A$ is a well-order. So $\mathcal S(b)$ has no branch for any ordinal $b$, and by Lemma 3.1 $P_{\mathcal S}$ is a
+recursive dilator. If $\mathfrak A$ is an expansion of $(\alpha, <)$ satisfying $\theta$, then by Lemmas 3.2 (ii)
+and 3.1, $\hgt(\tl^{\mathfrak A}) \le \rk \mathcal S(\alpha) < |P_{\mathcal S}(\alpha)| < \Xo(\alpha)$, the last
+because $P_{\mathcal S} + 1$ is a recursive dilator (Section 2.1).
+
+\emph{The supremum is at least $\Xo(\alpha)$.} Let $D$ be a recursive dilator, and let $\theta_D$ be $\theta_c
+\wedge \forall x\, y\, (x \tl y \leftrightarrow (\mathrm{dom}_D(x) \wedge \mathrm{dom}_D(y) \wedge x <_D y))$. In a
+model of $\theta_D$ whose order is a well-order $A$, Lemma 3.3 (C) maps $\tl$ into the well-order $D(A)$ so that
+$x \tl y$ implies that the image of $x$ is below that of $y$; so $\tl$ is well-founded. The order $(\alpha, <)$ has
+an expansion satisfying $\theta_c$, hence $\theta_D$. In it every code has the rank of the element of $D(\alpha)$ that
+it denotes, by induction along $D(\alpha)$ using that the map of Lemma 3.3 (C) is onto; so if $D(\alpha)$ has at least
+two elements, the field of $\tl$ is the set of codes and $\hgt(\tl) = |D(\alpha)|$. Since $D + 2$ is a recursive
+dilator whenever $D$ is, these values are cofinal in $\Xo(\alpha)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 2] Right to left: let $\theta_X$ define a $\Sigma^1_1$ class $X \ni \alpha$ on
+which $F$ is well-ordered, and let $\theta = \theta_X \wedge \theta_c \wedge \forall x\, y\, (x \tl y
+\leftrightarrow (\mathrm{dom}_F(x) \wedge \mathrm{dom}_F(y) \wedge x <_F y))$. In a model with a well-ordered $A$, the order type $\beta$ of $A$ is in $X$, so $F(A)
+\cong F(\beta)$ is well-ordered, and $\tl$ is well-founded by Lemma 3.3 (C). If $F(\alpha)$ has at most one element, $|F(\alpha)| \le 1 < \Xo(\alpha)$. Otherwise $(\alpha, <)$ has an
+expansion satisfying $\theta$, in which $\hgt(\tl) = |F(\alpha)|$ as in the proof of Theorem 1, and Theorem 1 gives
+$|F(\alpha)| < \Xo(\alpha)$. The symbols of $\theta_X$ and of $\theta_c$ are taken disjoint.
+
+Left to right [NCP]: pick $D \in \Dil$ with $|F(\alpha)| \le |D(\alpha)|$. Let $X$ be the class defined by
+$\theta_c$ and a function symbol $g$ with the axiom that $g$ maps the codes for $F$ to codes for $D$ preserving the
+order. Then $\alpha \in X$: send each code of $w \in F(\alpha)$ to a chosen code of the image of $w$ under a strictly
+increasing map $F(\alpha) \to D(\alpha)$. For $\beta \in X$, a descending sequence in $F(\beta)$ lifts to codes, and
+$g$ maps it to a descending sequence in the well-order $D(\beta)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 3] If $\eta(\alpha) = \infty$, the condition says that $F$ is a recursive dilator.
+Otherwise take a $\Sigma^1_1$ class $X$ with $\alpha \in X \subseteq \eta(\alpha)$; a predilator well-ordered below
+$\eta(\alpha)$ is well-ordered on $X$, and Theorem 2 gives $|F(\alpha)| < \Xo(\alpha)$. In both cases every recursive
+dilator satisfies the condition.
+\end{proof}
+
+Conversely, if $F$ is well-ordered on a $\Sigma^1_1$ class $X \ni \alpha$ and first fails at $r$, then $X \subseteq r$,
+since the ordinals at which $F$ is well-ordered form an initial segment; so $\eta(\alpha) \le r$.
+
+Write $\Xp(\alpha)$ for the supremum of $|P(\alpha)|$ over the recursive predilators $P$ well-ordered at $\alpha$,
+as in [NCP]; Girard's Exercise 11.B.12 considers the analogous sum with the summands selected at one ordinal $s_0$,
+and quotes Ressayre for agreement there. If $\alpha$ is $\beta$-definable, $\eta(\alpha) = \alpha + 1$, and Theorem 3
+says that $\Xo(\alpha) = \Xp(\alpha)$; this agreement at $\beta$-definable ordinals is Ressayre's IV.3, for his
+functors; [NCP, Corollary 5] identifies the two suprema. Part (b) of Theorem 2 in [NCP] is the exact
+condition for $\Xp(\alpha) = \Xo(\alpha)$ in the same terms.
+
+\section{\texorpdfstring{Inside $L$}{Inside L}}
+
+\begin{statement}\head{Lemma 5.1} For every recursive predilator $D$ there is a parameter-free $\Sigma_1$ formula
+$\varphi_D(x, y)$ such that, for every limit ordinal $\beta \ge \omega$, $\varphi_D^{\beta}$ is a strict linear
+order of the set of codes of elements of $D(\beta)$, isomorphic to $D(\beta)$; when $D(\beta)$ has at least two
+elements, the field of $\varphi_D^{\beta}$ is this set. If $D$ is a dilator, $\varphi_D^L$ has no infinite
+descending sequence.
+\end{statement}
+
+\begin{proof} Let $\varphi_D(x, y)$ say: $x = (z, s)$ and $y = (z', s')$, where $z, z'$ are traces, $s$ and $s'$ are
+increasing finite sequences of ordinals of the arities of $z$ and $z'$, and some halting computation of the
+comparison on $z$, $z'$ and the order pattern of $s, s'$ has output $<$. The programs are numerals in the formula,
+and the computations, with the finite data for trace membership, arities and the order pattern, are elements of
+$L_{\omega}$ checked by bounded conditions; so $\varphi_D$ is $\Sigma_1$ without parameters. For limit $\beta$,
+$L_{\beta}$ contains every finite sequence of ordinals below $\beta$, and $\varphi_D^{\beta}$ is $D(\beta)$ with its
+order. A descending sequence in $\varphi_D^L$
+mentions countably many ordinals, which form a well-ordered set $B$, and it lies in $D(B)$, which is well-ordered
+when $D$ is a dilator.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 4] Let $\chi^E$ be $\chi$ with $\in$ replaced by $E$, and let
+\[ \theta = \theta_L \wedge \chi^E \wedge \forall x\, y\, (x \tl y \leftrightarrow \varphi^E(x, y, c)), \]
+where $\varphi^E$ is $\varphi$ with $\in$ replaced by $E$ and $c$, $\vec R$ are new symbols. Let a model of $\theta$
+have a well-ordered $A$ of type $\beta$. By $\theta_c$, $\beta$ is infinite; by Lemma 3.3 (L) there is an
+isomorphism $\pi : (A, E) \cong (L_{\beta}, \in)$. Then $(L_{\beta}, \in, \pi(c))$ has an expansion satisfying
+$\chi$, the image of $\vec R$, so $\varphi^{\beta}_{\pi(c)}$ is well-founded by hypothesis, and $\pi$ maps $\tl$ onto
+it. So $\theta$ satisfies the hypothesis of Theorem 1. By Lemma 3.3 (L), $(\alpha, <)$ has an expansion satisfying
+$\theta_L$, with an isomorphism $\pi : (\alpha, E) \cong (L_{\alpha}, \in)$; interpret $c$ by $\pi^{-1}(p)$ and
+$\vec R$ by the preimage of an expansion of $(L_{\alpha}, \in, p)$ satisfying $\chi$. This expansion satisfies
+$\theta$, and $\tl \cong \varphi^{\alpha}_p$. Theorem 1 gives $\hgt(\varphi^{\alpha}_p) < \Xo(\alpha)$.
+\end{proof}
+
+For an example with a genuine parameter, let $F$ be a recursive predilator well-ordered on a $\Sigma^1_1$ class $X$
+defined by $\theta_X$, and let $\varphi(x, y, z)$ say that $z$ is an ordinal and $x <_F y$ in $F(z)$, the order being
+read as in Lemma 5.1 with labels below $z$. Let $\chi$ say that $c$ is an ordinal and that the ordinals below $c$
+satisfy $\theta_X$, relativised as in the proof of Theorem 5 (c). Then $(L_{\beta}, \in, q)$ has an expansion
+satisfying $\chi$ exactly when $q \in X$, and $\varphi^{\beta}_q$ is then a suborder of $F(q)$, which is well-ordered.
+So Theorem 4 gives $|F(\zeta)| < \Xo(\alpha)$ for $\zeta \in X$ and every limit $\alpha > \zeta$ when $F(\zeta)$ has at
+least two elements; this also follows from Theorem 2 and Lemma 2.1.
+
+\begin{proof}[Proof of Theorem 5] (a) Upper bound: Theorem 4 with $\chi$ the sentence $\forall x\, (x = x)$ and
+$\varphi$ ignoring its parameter. Lower bound: let $D$ be a recursive dilator with $D(0)$ of at least two
+elements; such dilators ($D + 2$) give values cofinal in $\Xo(\alpha)$. If $\alpha$ is a limit, Lemma 5.1 gives
+$\hgt(\varphi_D^{\alpha}) = |D(\alpha)|$; these formulas define well-orderings at every limit level. Otherwise $\alpha = \gamma + n$ with $\gamma$ an infinite limit and $0 < n <
+\omega$; then $\hgt(\varphi_D^{\alpha}) \ge \hgt(\varphi_D^{\gamma}) = |D(\gamma)|$ by persistence, and $\Xo(\alpha)
+= \Xo(\gamma)$ by Lemma 2.1, since $\gamma + n < \gamma + n + 1 = |D'(\gamma)| < \Xo(\gamma)$ for the recursive dilator $D'(b) = b +
+n + 1$. The separate argument is needed: $L_{\gamma + n}$ need not contain the codes whose tuples use its largest
+ordinals.
+
+(b) If $\varphi^L$ is not well-founded, a descending sequence has countably many edges, each in some
+$\varphi^{\beta_i}$, so by persistence all are in $\varphi^{\beta}$ for $\beta = \sup_i \beta_i$. This set relation is
+in $L$, so by absoluteness $L$ has a descending sequence $f$ in it. Write $\varphi(x, y)$ as $\exists u\, \psi_0(x,
+y, u)$ with $\psi_0$ bounded, and in $L$ choose a sequence $g$ with $\psi_0(f(n+1), f(n), g(n))$ for every $n$. The
+existence of such $f$ and $g$ with domain $\omega$, the least nonzero limit ordinal, is a parameter-free $\Sigma_1$
+sentence true in $L$. It holds in $L_{\sigma_0}$, and the witnesses there show that $\varphi^{\sigma_0}$ has a
+descending sequence. The converse holds because $\varphi^{\sigma_0} \subseteq \varphi^L$.
+
+(c) Lower bound: global well-foundedness implies the local conditions. Upper bound: let $\theta_X$ define a
+$\Sigma^1_1$ class $X \ni \alpha$ such that $\varphi^{\beta}$ is well-founded for every infinite $\beta \in X$, and
+let $\chi$ be obtained from $\theta_X$ by reading $<$ as $\in$ and restricting every quantifier to the
+ordinals, the relation symbols of $\theta_X$ staying expansion symbols (as in [NCP, Remark 11.11]). The ordinals of
+$L_{\beta}$ have order type $\beta$, also when $\beta$ is a successor, and relations on them extend to $L_{\beta}$
+and restrict back; so $(L_{\beta}, \in)$ has an expansion satisfying $\chi$ exactly when $\beta \in X$, and Theorem 4
+applies, with $\varphi$ ignoring its parameter. If
+$\eta(\alpha) < \infty$ and $\varphi^{\eta(\alpha)}$ is well-founded, take $X \ni \alpha$ with $X \subseteq
+\eta(\alpha)$; for $\beta \in X$, $\varphi^{\beta} \subseteq \varphi^{\eta(\alpha)}$.
+\end{proof}
+
+At $\alpha = \omega$ all three conditions give $\omega_1^{\mathrm{CK}} = \Xo(\omega)$ (Girard, Corollary 11.B.7).
+The global and local forms give the same supremum at every infinite $\alpha$, though they can admit different
+formulas (at $\alpha \ge \sigma_0$ the same ones, by (b)); well-foundedness at $L_{\alpha}$ alone first gives a larger
+supremum at $p_0$ (Proposition 6 (a)).
+
+\section{What changes the value}
+
+\begin{proof}[Proof of Proposition 6 (a)] Let $\varphi$ be parameter-free and $\Sigma_1$ with $\varphi^{\alpha}$
+well-founded, and let $\theta = \theta_L \wedge \forall x\, y\, (x \tl y \leftrightarrow \varphi^E(x, y))$. For an
+ordinal $b \le \alpha$, an infinite branch of $\mathcal S_{\theta, \tl}(b)$ would give, by Lemmas 3.2 (i) and 3.3
+(L), some $\beta \le b$ with $\varphi^{\beta}$ not well-founded; but $\varphi^{\beta} \subseteq \varphi^{\alpha}$. So
+$P_{\mathcal S}(\alpha)$ is well-ordered (Lemma 3.1), and by Lemmas 3.2 (ii) and 3.3 (L), applied to the expansion of
+$(\alpha, <)$ that codes $L_{\alpha}$, $\hgt(\varphi^{\alpha}) \le \rk \mathcal S(\alpha) < |P_{\mathcal S}(\alpha)| <
+\Xp(\alpha)$, the last because $P_{\mathcal S} + 1$ is also well-ordered at $\alpha$. By [NCP, Lemma 6.1], $\Xp(\alpha) =
+\dz{\alpha}$. Conversely a well-ordering with at least two elements is a well-founded relation whose height is its order
+type, and the smaller ones do not change the supremum (Section 1.1). The least
+difference is [NCP, Corollary 5]. For $\alpha \ge \sigma_0$, $\varphi^{\alpha} \supseteq \varphi^{\sigma_0}$, so
+well-foundedness of $\varphi^{\alpha}$ implies that of $\varphi^L$ by Theorem 5 (b), and Theorem 5 (a) gives
+$\dz{\alpha} \le \Xo(\alpha) \le \Xp(\alpha) = \dz{\alpha}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition 6 (b)] \emph{$\Xi^{\mathrm{par}}(\alpha) \le \alpha^+$.} A relation $R$
+definable over $L_{\alpha}$ is an element of $L_{\alpha + 3} \subseteq L_{\alpha^+}$ [NCP, Section 2.5]. If $R$ is
+well-founded, the tree of finite $R$-descending sequences, ordered by the Kleene--Brouwer order with labels compared
+by the canonical well-order $<_L$ of $L$, is a well-order in the admissible set $L_{\alpha^+}$, so its order type is below $\alpha^+$ (an admissible set
+contains the order type of each of its well-orders, [NCP, (L3)]), and
+the height of $R$ is at most the rank of the empty sequence, which is at most that order type.
+
+\emph{$\sigma < \alpha < \Xo(\sigma)$.} The proof of [NCP, Proposition 8] gives a real $y \in L_{\sigma + 1}$ with
+$\omega_1^y \ge \sigma^+$ (by the admissibility of $L_{\omega_1^y}$, [NCP, (S$'$)]). Let $W$ be a well-ordering of a subset of $\omega$ computed from $y$ by an oracle machine
+that halts on every input, and let $\varphi(x, x', y)$ say that some halting computation on $(x, x')$, with oracle
+answers that agree with $y$, has output $1$. Then $\varphi^{\beta}_y = W$ for every $\beta > \sigma$, since
+computations, with the finitely many oracle queries and answers, are in $L_{\omega}$ and agreement with $y$ is a
+bounded condition; so $\varphi^L_y = W$ is well-founded. These heights have supremum $\omega_1^y
+\ge \sigma^+$, and $\sigma^+ = \alpha^+$ because $\sigma < \alpha < \Xo(\sigma) < \sigma^+$ [NCP, Proposition 8]. On the other side, $\Xo(\alpha) = \Xo(\sigma) < \sigma^+$ by Lemma 2.1 and [NCP,
+Proposition 8].
+
+\emph{$\alpha = d$.} Here $\sigma^2 < d < (\sigma^2)^+$. The proof of [NCP, Theorem 7 (b)] shows that $d$ satisfies the hypotheses of [NCP, Lemma 11.9], whose
+proof gives a real $y$ built from $\sigma^2$ such that every well-ordering $W$
+recursive in $y$ is an element of $L_d$, and $\omega_1^y \ge (\sigma^2)^+ = d^+$. The formula $(x, x') \in W$ with parameter $W$ defines $W$ at every level containing $W$. With the
+upper bound, $\Xi^{\mathrm{par}}(d) = (\sigma^2)^+$, and $\Xo(d) < (\sigma^2)^+$ by [NCP, Theorem 7 (b)], which uses
+[NCP, Lemma 11.10].
+\end{proof}
+
+The ordinal $\delta_{\alpha}$ of [NCP, Section 2.5] differs from $\dz{\alpha}$ in two ways: it allows parameters
+from $L_{\alpha}$, and it uses $\Delta_1$ instead of $\Sigma_1$ definitions. Among the closure points of the recursive
+dilators it first differs from $\Xo$ at $d$ [NCP, Theorem 7], and there the difference is due to parameters alone.
+
+\section{Relation to the literature}
+
+The statements are close to the following, in the order of this paper.
+
+\begin{itemize}
+\item \emph{Trees into predilators} (Lemmas 3.1, 3.2). In Girard's Volume 2 the trees are $\beta$-proofs, and
+  their linearisations are dilators (Definition 10.2.11, Theorem 10.2.12). Lemma 3.2 gives a recursive set of finite patterns, and
+  labelling them by elements of a well-order gives the tree used here; the construction is a special-purpose version
+  of the countermodel search in his proof of the $\beta$-completeness theorem (Theorem 10.1.22, dated 1978; Theorem
+  10.1.23 and its proof, which follows his proof of $\omega$-completeness, Volume 1, Theorem 6.1.13), which answers
+  Mostowski's question about truth in all $\beta$-models. Theorem 10.1.23 states the pointwise form: the $\alpha$-th component of the constructed proof is
+  well-founded exactly when the sentence holds in every model whose ordinal sort is at most $\alpha$. Ressayre's II.1
+  is a functorial pointwise $\beta$-completeness result with a Henkin construction.
+\item \emph{Theorem 1.} In Girard's terms the hypothesis says that well-foundedness of $\tl$ is $\beta$-valid
+  relative to $\theta$: with a new unary predicate $S$, the negation of ``$S$ is nonempty and every element of $S$ has
+  a $\tl$-predecessor in $S$'' holds in every model of $\theta$ whose ordinal sort is well-ordered. Theorem 10.1.22
+  gives a recursive $\beta$-proof of it, and its linearisation is a dilator; the tree of Lemma 3.2 does both at once
+  and also gives the rank bound. At countably infinite $\alpha$ the upper bound also follows from
+  Kechris (1991, Theorem 1, p.\ 80, with the Kunen--Martin lemma, Lemma 1 there): for a code $w$ of a countable
+  well-order, the disjoint union of the relations $\tl$ over the expansions satisfying $\theta$ is arithmetical in the
+  codes and well-founded, so the function sending $\beta$ to the supremum of these heights is $\Sigma^1_1$-bounded in
+  his sense, and a weakly finite primitive recursive dilator majorises it. We did not find the supremum identity, or the case of uncountable
+  $\alpha$, stated.
+\item \emph{Theorem 2.} Right to left is the proof of Ressayre's Theorem IV.6 under a weaker hypothesis, and the
+  same move as Girard's proof of Theorem 11.B.6, where a statement true in all $\beta$-models of a theory yields a
+  recursive dilator; left to right is immediate. The equivalence itself is [NCP, Theorem 2 (a)].
+\item \emph{Theorem 3 and $\beta$-definability.} Girard (Remark 11.B.5 (ii)) and Ressayre (III.7) show that
+  $\beta^-$-definable ordinals are the first failure points of recursive predilators, and Aguilera and Pakhomov
+  relate first failure points of predilators to parameter-free $\Sigma^1_1$-reflection and the $\Pi^1_2$
+  consequences of theories (Section 6, Theorem 24; their Section 2, Theorem 2, is a one-sorted
+  $\beta$-completeness theorem). Jeon (2026, Section 1.3, Proposition 1.3.3) shows that the first failure points of
+  recursive pseudodilators (predilators that are not dilators) have supremum $\delta^1_2$ and discusses Ressayre's III.7. At $\beta$-definable $\alpha$,
+  Theorem 3 is Ressayre's agreement $\Xo(\alpha) = \Xp(\alpha)$ (IV.3).
+\item \emph{Theorem 4.} Girard's proof of Theorem 11.B.6 uses his theory $T_0$, whose set-theoretic reduct at ordinal
+  sort $\alpha$ is $L_{\alpha}$ (Lemma 3.3 (L) supplies the corresponding coding here), conjoined with sentences that $\beta$-define the parameters $\xi_1, \dots, \xi_n, \alpha$ of a
+  $\Sigma_1$ function on $\alpha^+$. Theorem 4 replaces ``$\beta$-define the parameter'' by ``a $\Sigma^1_1$ property
+  that forces well-foundedness''.
+\item \emph{Theorem 5.} Kechris (1991, Corollary 8, p.\ 88), crediting Girard and Ressayre, bounds the height of a
+  lightface $\Sigma^1_2$ well-founded relation on a subset of $\omega$ strictly by $D(\sigma_0)$ for a weakly finite
+  primitive recursive dilator $D$. His proof uses its $\Sigma_1$ definition over $L$ and bounds its restrictions to
+  the natural numbers in each countable $L$-level. This is a close antecedent to the upper-bound argument in (a).
+  Corollary 9 there gives a related supremum at $\aleph_1$ using lightface $\Sigma^1_2$ relations on reals, and
+  Kechris and Woodin (1991, Theorem 1) give a single recursive dilator into which every member of a lightface
+  analytic family of countable dilators embeds naturally. Part (b) is an analogue of Girard's characterisation of
+  $\sigma_0$ through predilators (Remark 11.B.5 (iii)). In (c), the translation of a $\Sigma^1_1$ class into a condition on
+  the levels $L_{\beta}$ is the relativisation of [NCP, Remark 11.11]; the representation of $\Sigma^1_1$ classes
+  over the next admissible set (Barwise, Gandy and Moschovakis; Ressayre III.5; Gostanian) is related background.
+\item \emph{Proposition 6.} (a) combines the identification $\dz{\alpha} = \Xp(\alpha)$ and the least difference
+  $p_0$ from [NCP] with Ressayre's agreement from $\sigma_0$ on (IV.8 (b)); Girard notes that his Theorem 11.B.6
+  fails from $\sigma_0$ on because $\Xi_1 \in L_{\sigma_0 + 1}$ (Remark 11.B.10). (b) uses the reals of [NCP, Proposition 8 and Lemma
+  11.9]; the ordinals $\delta_{\alpha}$ there follow Aguilera's $\delta_{\alpha}$ (The order of reflection, Section
+  2), the supremum of the $\alpha$-recursive well-orderings at admissible $\alpha$.
+\end{itemize}
+
+We have not read Girard and Ressayre (1985), which Kechris's Corollary 8 cites, or made a systematic search of
+later work on dilators. Novelty of the supremum identities in Theorems 1 and 5, of Theorem 4, and of Proposition 6 (b)
+is not established.
+
+\section{Questions}
+
+\begin{enumerate}
+\item Is $\Xi^{\mathrm{par}}(\alpha) = \delta_{\alpha}$ for every infinite $\alpha$? The two differ in the class of
+  definitions ($\Sigma_1$ against $\Delta_1$) and in where well-foundedness is required.
+\end{enumerate}
+
+\section{Verification status}
+
+Written proofs, not checked by a person; an AI referee from a different model family has read them, except the
+example after the proof of Theorem 4. The upper bound in
+Theorem 1 is formalised in Lean 4 with Mathlib for sentences in Skolem normal form $\forall \vec x\, \exists \vec y\,
+\theta_0$ with $\theta_0$ quantifier-free (Appendix); the axiom report lists only the three standard axioms of Lean
+with classical logic. The reduction of an arbitrary sentence to that form, the lower bound and the other results are
+not formalised, and the Lean sources are not published with this version, so a reader cannot yet rerun the check. A
+specialist should check the proof of Theorem 4 and the proof of Theorem 5 (b). Lemmas 3.1--3.3 and
+the results cited from [NCP] are proved there. Novelty: Section 7.
+
+\section*{Appendix: the Lean statement of the upper bound in Theorem 1}
+
+A structure is a set $A$ of ordinals with relations given by $R : \mathbb N \to \mathrm{List\ Ordinal} \to
+\mathrm{Prop}$; the relation symbol $k_0$ plays $\tl$. A sentence $\forall x_0 \dots x_{n_x - 1}\, \exists y_0 \dots
+y_{n_y - 1}\, \theta_0$ has a quantifier-free matrix built from $<$, $=$, the relations, negation and conjunction,
+with variables as indices into the list $\vec x \vec y$. The height is the supremum over the field of $\tl$ of rank plus
+one, and \texttt{dAtOrdinal XiDil α} is $\Xo(\alpha)$ for the sum $\Xi$ of all recursive dilators in the repository's
+presentation, whose value is the least closure point of the recursive dilators above $\alpha$. The Lean proof
+follows Section 3 with the tags laid out as in a Henkin construction: the witness constants of an instance are
+indexed above all its arguments, which builds in the schedule condition of Lemma 3.2.
+
+\begin{verbatim}
+inductive QF
+  | lt (i j : ℕ)
+  | eq (i j : ℕ)
+  | rel (k : ℕ) (args : List ℕ)
+  | not (φ : QF)
+  | and (φ ψ : QF)
+
+def Holds (R : ℕ → List Ordinal.{0} → Prop) (v : List Ordinal.{0}) : QF → Prop
+  | lt i j => v.getD i 0 < v.getD j 0
+  | eq i j => v.getD i 0 = v.getD j 0
+  | rel k args => R k (args.map fun i => v.getD i 0)
+  | not φ => ¬Holds R v φ
+  | and φ ψ => Holds R v φ ∧ Holds R v ψ
+
+structure SkSent where
+  nx : ℕ
+  ny : ℕ
+  mat : QF
+
+def Models (A : Set Ordinal.{0}) (R : ℕ → List Ordinal.{0} → Prop) (θ : SkSent) : Prop :=
+  ∀ xs : List Ordinal.{0}, xs.length = θ.nx → (∀ x ∈ xs, x ∈ A) →
+    ∃ ys : List Ordinal.{0}, ys.length = θ.ny ∧ (∀ y ∈ ys, y ∈ A) ∧
+      θ.mat.Holds R (xs ++ ys)
+
+def tlOn (A : Set Ordinal.{0}) (R : ℕ → List Ordinal.{0} → Prop)
+    (k₀ : ℕ) (a b : A) : Prop :=
+  R k₀ [a.1, b.1]
+
+theorem height_lt_xi {θ : SkSent} {k₀ : ℕ} (hsc : θ.mat.Scoped (θ.nx + θ.ny))
+    (hθ : ∀ (A : Set Ordinal.{0}) (R : ℕ → List Ordinal.{0} → Prop), Models A R θ →
+      WellFounded (tlOn A R k₀))
+    {α : Ordinal.{0}} {R : ℕ → List Ordinal.{0} → Prop} (hR : Models (Set.Iio α) R θ) :
+    height (Set.Iio α) R k₀ (hθ _ _ hR) < Ordinal.lift.{1} (dAtOrdinal XiDil α)
+\end{verbatim}
+
+\texttt{Scoped} says that every variable index of the matrix is below $n_x + n_y$. The hypothesis \texttt{hθ} reads
+``well-founded in every model whose order is a well-order'' over models on sets of ordinals, which is no restriction,
+since every well-order is isomorphic to one. The theorem also holds at finite $\alpha$.
+
+\section*{References}
+
+\begin{itemize}
+\item [NCP] \href{https://waffle3z.github.io/math/next-closure-point.html}{Where the parameter-free $\delta$ first
+  exceeds Girard's $\Xi_1$}, waffle3z.github.io/math.
+\item J. P. Aguilera, The order of reflection, arXiv:1906.11769v1.
+\item J. P. Aguilera and F. Pakhomov, The $\Pi^1_2$ consequences of a theory, arXiv:2109.11652.
+\item J. Barwise, R. O. Gandy and Y. N. Moschovakis, The next admissible set, \emph{Journal of Symbolic Logic} 36
+  (1971), 108--120.
+\item J.-Y. Girard, $\Pi^1_2$-logic, Part 1: Dilators, \emph{Annals of Mathematical Logic} 21 (1981), 75--219.
+\item J.-Y. Girard, \emph{Proof Theory and Logical Complexity}, Volume 1, Bibliopolis, 1987; Volume 2, unpublished
+  manuscript, of which Part III (Chapters 8--12) is on the author's web page. Cited: Volume 1, Theorem 6.1.13;
+  Volume 2, Theorems 10.1.22, 10.1.23, 10.1.26, Definition 10.2.11, Theorem 10.2.12; Definition 11.B.4; Remarks 11.B.5 and 11.B.10; Theorem 11.B.6; Corollary 11.B.7; Theorem 11.B.11;
+  Exercise 11.B.12.
+\item J.-Y. Girard and J.-P. Ressayre, \'El\'ements de logique $\Pi^1_n$, in \emph{Recursion Theory}, Proceedings
+  of Symposia in Pure Mathematics 42, American Mathematical Society, 1985, 389--445.
+\item R. Gostanian, The next admissible ordinal, \emph{Annals of Mathematical Logic} 17 (1979), 171--203.
+\item H. Jeon, \emph{Proof theory for higher pointclasses}, Ph.D. dissertation, Cornell University, 2026
+  (Section 1.3).
+\item A. S. Kechris, Boundedness theorems for dilators and ptykes, \emph{Annals of Pure and Applied Logic} 52
+  (1991), 79--92 (Theorem 1, Lemma 1, Corollaries 8 and 9).
+\item A. S. Kechris and W. H. Woodin, A strong boundedness theorem for dilators, \emph{Annals of Pure and Applied
+  Logic} 52 (1991), 93--97.
+\item J.-P. Ressayre, Bounding generalized recursive functions of ordinals by effective functors; a complement to
+  the Girard theorem, in \emph{Proceedings of the Herbrand Symposium (Logic Colloquium '81)}, J. Stern (ed.),
+  North-Holland, 1982, pp.\ 251 ff. (II.1; III.3, III.5, III.7, III.10; IV.3, IV.6, IV.7, IV.8.)
+\end{itemize}
+
+\end{document}
