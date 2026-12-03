@@ -29,8 +29,9 @@ reviewed them, and novelty is unconfirmed. Section 10 states what has been check
 % key-steps: Theorem M, Lemma 6.3
 
 A cardinal $\kappa$ is greatly Mahlo if it is Mahlo of every degree below $\kappa^+$, the degrees at or above $\kappa$
-being defined through canonical functions (Baumgartner, Taylor and Wagon). Below a weakly compact cardinal there are
-stationarily many greatly Mahlo cardinals.
+being reached by iterating Mahlo's operation on subsets of $\kappa$ modulo the nonstationary ideal, with diagonal
+intersections at limit degrees (Baumgartner, Taylor and Wagon, Definitions 2.8, 4.1 and 4.2). Below a weakly compact
+cardinal there are stationarily many greatly Mahlo cardinals (ibid., Section 5).
 
 In the recursive setting, regular cardinals are replaced by admissible ordinals, stationary reflection by
 $\Pi_2$-reflection on a class, and weak compactness by $\Pi_3$-reflection (Richter and Aczel). The ordinal analysis
@@ -136,11 +137,11 @@ well-foundedness of the Kleene--Brouwer ordering of a well-founded tree \\
 \textbf{What to scrutinise.} Being $\alpha^+$-recursively Mahlo is a statement about \emph{presentations}: a
 definable relation is evaluated at every smaller level, and its class depends on that evaluation and not only on its
 rank. The notion is therefore a presentation-based iteration of recursive Mahloness. We do not prove that it corresponds to a recursive form of the
-canonical-function or normal-ideal definition of greatly Mahlo cardinals, and the name ``recursively greatly Mahlo''
+definition of greatly Mahlo cardinals modulo the nonstationary ideal, or of their normal-ideal characterisation, and the name ``recursively greatly Mahlo''
 should be read with that reservation (Question 3 of Section 9). In particular Theorem B does not conflict with the
 stationary-set theorem for cardinals quoted above: its proof enumerates each earlier level by $\omega$ inside the
 ambient level, which is impossible at an inaccessible cardinal, and the cardinal notion evaluates degrees through
-canonical functions modulo the nonstationary ideal, which is a different evaluation from Definition 3.1. The notion
+representatives modulo the nonstationary ideal, which is a different evaluation from Definition 3.1. The notion
 is also sensitive to the complexity of the presentations (Section 3.4).
 
 \section{Preliminaries}
@@ -1046,7 +1047,7 @@ coherence requirements would be a different notion, to which this proposition do
   $\Pi^0_2$ operators on subsets of $\omega$ (non-monotone operators allowed, with accumulating iteration) is $\pi_3$.
   We expect a second proof of the lower bound in Theorem B from a tree that guesses the closed stage of a universal
   $\Pi^0_2$ inductive definition; this paper does not give that proof. The proof given here uses Theorem M.
-\item \textbf{Question.} Is being $\alpha^+$-recursively Mahlo equivalent to a recursive form of the canonical-function or normal-ideal definition
+\item \textbf{Question.} Is being $\alpha^+$-recursively Mahlo equivalent to a recursive form of the definition modulo the nonstationary ideal, or of the normal-ideal characterisation (Baumgartner, Taylor and Wagon, Theorem 4.6),
   of greatly Mahlo cardinals, with suitable coherence requirements on the presentations? (See the end of Section 8.)
   For cardinals, Arai relates his Mahlo classes of degree $\sigma^+$ to the greatly Mahlo cardinals of Baumgartner,
   Taylor and Wagon (Proof theory of weak compactness, Proposition 2.10); that would be the place to start.
@@ -1074,10 +1075,10 @@ Theorems A--C, Proposition D & Written proofs, not checked by a person. Theorem 
 argument. \\
 Facts (C1)--(C6) & (C2), (C5), (C6) are standard; Section 2 gives sources. (C1), (C3), (C4) are stated in the form used, with their
 justifications written out in Section 2; they are not taken from a source. \\
-References & The Richter--Aczel statements were checked against the 1973 Oslo preprint, and the Arai statements
+References & The Richter--Aczel statements were checked against the published version, and the Arai statements
 against the arXiv versions cited. Gostanian's theorem is cited from his paper (Section 2, application (viii); Corollary 3.2), for countable admissible $\alpha$ with every element of
 $L_{\alpha}$ countable in $L_{\alpha}$ and for well-orderings of subsets of $\alpha$; Section 3.3 transfers it to
-well-orderings with field contained in $L_{\alpha}$. The papers of Rathjen and of Baumgartner, Taylor and Wagon were not read in full. \\
+well-orderings with field contained in $L_{\alpha}$. The statements quoted from Baumgartner, Taylor and Wagon were checked against their paper. Rathjen's paper was not read in full. \\
 Novelty of B, C, D & Theorem A is Arai's argument. A search of the sources listed found no statement of Theorems B
 and C or of Proposition D; Arai's Theorem 1.3 is a proof-theoretic counterpart of B. Rathjen's paper was not read.
 Not established. \\
@@ -1133,8 +1134,7 @@ construction of the family $Z$ in Section 6 is not.
 \item R. Gostanian, The next admissible ordinal, \emph{Annals of Mathematical Logic} 17 (1979), 171--203.
 \item M. Rathjen, Proof theory of reflection, \emph{Annals of Pure and Applied Logic} 68 (1994), 181--224.
 \item W. Richter and P. Aczel, Inductive definitions and reflecting properties of admissible ordinals, in
-  \emph{Generalized Recursion Theory}, North-Holland, 1974, 301--381. (Checked in the Oslo preprint, 1973: Theorem 1.8,
-  Theorem A, Corollary 9.3.)
+  \emph{Generalized Recursion Theory}, North-Holland, 1974, 301--381 (Theorem A, p.~303; Theorem 1.8, p.~310; Corollary 9.3, p.~348).
 \end{itemize}
 
 \end{document}

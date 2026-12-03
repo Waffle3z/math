@@ -1,0 +1,5 @@
+# The papers' web pages and PDFs are generated from src/*.tex (read the .tex diff instead).
+*.html -diff linguist-generated
+*.pdf  -diff linguist-generated
+# The front page stays readable in diffs: its facts list is what changes most.
+index.html diff -linguist-generated
