@@ -1,0 +1,1292 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\input{macros}
+\newunicodechar{ρ}{\ensuremath{\rho}}\newunicodechar{ν}{\ensuremath{\nu}}\newunicodechar{ψ}{\ensuremath{\psi}}
+\newunicodechar{Ξ}{\ensuremath{\Xi}}\newunicodechar{∘}{\ensuremath{\circ}}
+\title{The fixed point of $\Xi\circ\Xi$ is the least $\Sigma^1_1$-reflecting ordinal}
+% The date is stated here once; the PDF and the web page both take it from this line.
+\newcommand{\paperversion}{2026-12-20}
+\date{\paperversion}
+\begin{document}
+\maketitle
+
+\begin{frontnote}\head{Abstract} For a dilator $D$ let $\psi(D)$ be the order type of the well-ordered set of terms
+built from the shapes of $D$, its $1$-fixed point (Freund and Rathjen). Let $\Xi$ be the ordered sum of
+all recursive dilators, where a recursive dilator may have infinitely many shapes of each arity. We show that
+$\psi(\Xi\circ\Xi)$ is the least $\Sigma^1_1$-reflecting ordinal $\sigma$. For the upper bound, $\Sigma^1_1$
+reflection makes a definable order on codes of the terms of $F\circ\Xi$ well-founded at $\sigma$, for each recursive
+dilator $F$, and reflection of one first-order formula gives a bounding certificate inside $L_{\sigma}$. For the lower
+bound, if $\psi(\Xi\circ\Xi) < \sigma$, a recursive tree that searches for a $\Sigma^1_1$-reflecting ordinal has no
+branch, yet its composition with $\Xi$ admits an infinite descent; Girard's theorem that recursive dilators reach the
+next admissible ordinal makes each step possible. The theorem is checked in Lean.
+\end{frontnote}
+
+\begin{frontnote}\head{Provenance} The proofs were found and written by AI systems, and the main theorem is
+formalised in Lean. No human specialist has reviewed them, and novelty is not established. Section 14 states
+what has been checked and how.
+\end{frontnote}
+
+\section{Introduction}
+% key-steps: Lemma 5.3, Lemma 9.2, Lemma 11.5
+
+A dilator, in Girard's sense, is a functor on the ordinals that preserves direct limits and pullbacks. Concretely it
+is given by a countable set of shapes, each with a finite arity, and a rule that compares two shapes applied to
+arguments according to the pattern in which the arguments interleave (Section 2.1). It is \emph{recursive} when
+this data is computable. Let $\Xi$ be the ordered sum of all recursive dilators along an enumeration. Girard showed
+that the recursive dilators reach exactly the next admissible ordinal: if $\alpha$ and all smaller ordinals are
+$\beta$-definable (Section 7), then the order type of $\Xi(\alpha)$ is the least admissible ordinal $\alpha^+$ above $\alpha$
+(Girard, Volume II, Corollary 11.B.7). By Ressayre these $\alpha$ are exactly the ordinals below the least
+$\Sigma^1_1$-reflecting ordinal (Ressayre, Theorem III.10).
+
+A dilator $D$ also has a fixed point: the well-order $T(D)$ of terms $s(t_1, \dots, t_n)$, where $s$ is a shape of
+$D$ of arity $n$, the arguments are smaller terms with $t_1 < \dots < t_n$, and two terms are compared by the comparison
+of $D$ at the pattern of their arguments. Freund and Rathjen studied it as the $1$-fixed point of $D$. Write $\psi(D)$
+for its order type; for example $\psi(\Xi)$ is the least admissible ordinal $\omega_1^{\mathrm{CK}}$ (Section 13). The
+sum $D + E$ places the values of $D$ below those of $E$, and the composition is $(D\circ E)(X) = D(E(X))$; so
+$\psi(\Xi\circ\Xi)$ asks for closure under all recursive dilators applied to $\Xi$. This paper computes this ordinal.
+
+Throughout, an ordinal $\alpha$ is \emph{admissible} if $\alpha > \omega$ and $L_{\alpha}$ is a model of
+Kripke--Platek set theory, and $u^+$ is the least admissible ordinal above $u$. A formula of the language of set
+theory with one additional unary predicate $R$ is a \emph{$\Sigma^1_1$ statement about $L_{\beta}$} with parameters
+$\vec p \in L_{\beta}$ when we ask whether $(L_{\beta}, \in, R) \models \varphi(\vec p)$ for \emph{some} $R \subseteq
+L_{\beta}$. An ordinal $\alpha$ is \emph{$\Sigma^1_1$-reflecting} if every $\Sigma^1_1$ statement with parameters in
+$L_{\alpha}$ that holds about $L_{\alpha}$ holds about some $L_{\beta}$ with $\beta < \alpha$ that contains the
+parameters (the predicate may change). Let $\sigma$ be the least $\Sigma^1_1$-reflecting ordinal above $\omega$; it
+is countable and admissible (Lemma 2.12). Dilators, recursive dilators, $\Xi$, the composition $D\circ E$ and $\psi$
+are defined in Sections 2.1 to 2.4.
+
+\begin{statement}\head{Theorem 1} $\psi(\Xi\circ\Xi) = \sigma$.
+\end{statement}
+
+The upper bound holds in a sharper form, one outer dilator at a time.
+
+\begin{statement}\head{Theorem 2} For every recursive dilator $F$, $\psi(F\circ\Xi) < \sigma$.
+\end{statement}
+
+Since $\psi(\Xi\circ\Xi)$ is the supremum of these ordinals (Lemma 2.10), Theorem 2 gives $\psi(\Xi\circ\Xi) \le
+\sigma$, but not a strict bound.
+
+The lower bound uses Girard's theorem in the following form, where $c_u$ is the constant dilator whose value is a
+copy of $u$.
+
+\begin{statement}\head{Proposition 3} For every infinite ordinal $u < \sigma$, $u^+ \le \psi(c_u + \Xi)$.
+\end{statement}
+
+\textbf{The upper bound.} Fix a recursive dilator $F$. Two first-order formulas define, over each level
+$L_{\delta}$, a set $B_{\delta}$ of codes and a relation $<_{\delta}$ on it, in such a way that the terms of
+$F\circ\Xi$, read as codes, descend along $<_{\delta}$ at every admissible $\delta$ above their arguments. At
+$\sigma$ the relation is well-founded: $\Sigma^1_1$ reflection makes every recursive table that a code may mention
+well-founded below $\sigma$ (Lemma 4.2), and $F$ then orders the codes. Lemma 5.3 turns well-foundedness at
+$\sigma$ into a \emph{certificate} inside $L_{\sigma}$: a set of pairs $(x, \delta)$, with $\delta < \sigma$
+admissible, in which every predecessor of a code at height $\delta$ appears at a smaller height. It is proved by
+reflecting a single first-order formula. Following the terms of $F\circ\Xi$ through the certificate shows that there
+are at most $\lambda$ of them, where $(\top, \lambda)$ is the certificate's row for the top code (Section 6).
+
+\textbf{The lower bound.} Let $\nu = \psi(\Xi\circ\Xi)$ and suppose $\nu < \sigma$. A primitive recursive search
+tree $W$ looks for an increasing sequence of admissible levels of height at most $\nu$ together with an answer to
+every $\Sigma^1_1$ question about their elements, where a negative answer must be backed by markers that decrease
+along every attempted witness. A branch would make the supremum of the levels $\Sigma^1_1$-reflecting and at most
+$\nu$, so $W$ has no branch, and its Kleene--Brouwer order is a recursive dilator $D_W$ (Lemma 10.2). On the other
+hand, following the true levels of $L$, we build nodes of $W$ that are elements of $(D_W\circ\Xi)(\mathrm{On})$, each
+a proper extension of the one before and hence smaller, which cannot go on forever. Each step chooses new admissible
+levels, or a marker, below a bound that must be a limit of admissible ordinals and below which every question answered
+negatively so far stays negative. This bound is the \emph{clock} $\psi(c_m + (1+\Xi)^{H+1})$ of the current node $e$,
+where $H$ is the part of $D_W\circ\Xi$ below $e$, $m$ bounds the ordinals used so far, and $(1+\Xi)^{H+1}$ is
+Girard's exponential (Definition 11.1). The clock of the root is below $\nu$ (Lemma 11.7, which uses that $D_W$ is
+recursive), every clock is a limit of admissible ordinals by Proposition 3, and the clocks decrease strictly from one
+node to the next (Lemma 11.5). A marker step is possible because of Lemma 9.2, the marker lemma: a marker is not an
+ordinal, which could exceed the clock, but an element of a recursive dilator that is a summand of $\Xi$, built from
+level heights below the clock.
+
+\begin{center}\begin{tabular}{p{0.24\linewidth}p{0.66\linewidth}}
+\toprule
+Result & Uses \\
+\midrule
+Theorem 2 & Fact 2.6; Lemmas 2.7, 2.12, 3.2, 4.1--4.3, 5.2, 5.3, 6.1, 6.2 \\
+Proposition 3 & Lemmas 7.1--7.3; Girard, Corollary 11.B.7; Girard 1981, Theorem 2.3.12; Ressayre, Theorem
+III.10 \\
+$\sigma \le \psi(\Xi\circ\Xi)$ (Proposition 12.4) & Proposition 3; Fact 2.6; Lemmas 2.7, 2.9, 2.10, 2.12, 8.1--8.5, 9.1, 9.2,
+10.1, 10.2, 11.2--11.7, 12.1--12.3; Corollary 11.8 \\
+Theorem 1 & Theorem 2, Lemma 2.10 and Proposition 12.4 \\
+\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Literature.} Girard and Ressayre computed the analogous ordinal one type higher: the sum $\Xi_2$ of the
+recursive $2$-ptykes (Girard's analogues of dilators one type higher), evaluated at $\Xi_1 = \Xi$, has order type
+the least stable ordinal, the least $\alpha$ with $L_{\alpha} \prec_{\Sigma_1} L$ (Girard, Volume II,
+Theorem 11.C.9 with Remark 11.C.2). We have not found $\psi(\Xi\circ\Xi)$ in the literature; novelty is not
+established.
+
+%%% PRELIMINARIES
+\section{Preliminaries}
+
+\subsection{Dilators}
+
+We use dilators in the concrete form that Girard's normal form theorem gives them. Let $\vec x = (x_1 < \dots <
+x_n)$ and $\vec x' = (x'_1 < \dots < x'_m)$ be finite increasing sequences in a linear order. Their \emph{pattern} is
+the $n \times m$ matrix whose entry at $(i, j)$ is the comparison ($<$, $=$ or $>$) of $x_i$ with $x'_j$.
+
+\begin{statement}\head{Definition 2.1} A \emph{dilator} $D$ consists of a countable set of \emph{shapes}, a natural
+number $\operatorname{ar}(s)$ for each shape $s$, called its \emph{arity}, and a \emph{comparison}: for all shapes
+$s, s'$ and every pattern $P$ of sequences of lengths $\operatorname{ar}(s)$ and $\operatorname{ar}(s')$, a value
+$\operatorname{cmp}_D(s, s', P)$ among $<$, $=$, $>$. For a linear order $X$, $D(X)$ is the set of expressions
+$(s; x_1, \dots, x_n)$ with $s$ a shape, $n = \operatorname{ar}(s)$ and $x_1 < \dots < x_n$ in $X$; two expressions
+$(s; \vec x)$ and $(s'; \vec x')$ are compared by $\operatorname{cmp}_D(s, s', P)$, where $P$ is the pattern of $\vec
+x$ and $\vec x'$. It is required that for every ordinal $\alpha$ this comparison makes $D(\alpha)$ a well-ordered set
+in which two expressions compare as equal only if they are the same expression.
+\end{statement}
+
+The set $\{x_1, \dots, x_n\}$ is the \emph{support} of $(s; x_1, \dots, x_n)$. For ordinals $\alpha \le \beta$,
+$D(\alpha) \subseteq D(\beta)$ with the same comparison, and $D(\mathrm{On})$ is the union of the $D(\alpha)$, a
+well-ordered class; an element of $D(\mathrm{On})$ lies in $D(\alpha)$ exactly when its support is a subset of
+$\alpha$. We write $\operatorname{ot} X$ for the order type of a well-order $X$.
+
+Every such $D$ gives a functor $X \mapsto D(X)$ on well-orders that preserves direct limits and pullbacks, and by
+Girard's normal form theorem every dilator whose values on finite ordinals are countable arises in this way, up to
+isomorphism (Girard 1981, Theorem 2.3.12); the shapes are the elements of Girard's trace. A shape set may contain
+infinitely many shapes of one arity, so $D(n)$ may be infinite for finite $n$. Only Definition 2.1 is used below.
+
+\begin{statement}\head{Examples 2.2} (1) For a countable ordinal $x$, the \emph{constant dilator} $c_x$ has the
+ordinals below $x$ as shapes, all of arity $0$, compared as ordinals. So $c_x(X)$ is a copy of $x$. In particular
+$c_0$ is the empty dilator.
+
+(2) The \emph{identity} $\mathrm{Id}$ has one shape of arity $1$, and $\mathrm{Id}(X)$ is a copy of $X$.
+
+(3) The \emph{sum} $D + D'$ has the shapes of $D$ and of $D'$ (made disjoint), compared by $D$ among shapes of $D$,
+by $D'$ among shapes of $D'$, and with every expression of a shape of $D$ below every expression of a shape of $D'$.
+For a sequence $D_0, D_1, \dots$ the sum $\sum_n D_n$ has the pairs $(n, s)$, $s$ a shape of $D_n$, as shapes;
+expressions with shapes $(n, s)$ and $(n', s')$ are compared by $n$ and $n'$ first, and by $D_n$ if $n = n'$. Its
+\emph{partial sums} are $D_0 + \dots + D_{n-1}$.
+
+(4) The \emph{product} $D\cdot E$ has as value at $X$ the pairs $(d, e)$ with $d \in D(X)$ and $e \in E(X)$, compared
+by $e$ first and then by $d$; the support of $(d, e)$ is the union of the supports of $d$ and $e$. Its shapes are
+the triples of a shape of $D$, a shape of $E$ and a way of merging their supports into one increasing sequence; so
+$\mathrm{Id}\cdot\mathrm{Id}$ has one shape of arity $1$ and two of arity $2$. So $D\cdot c_n$ is the sum of $n$
+copies of $D$.
+\end{statement}
+
+An \emph{embedding} of $D$ into $D'$ is an injective map $\iota$ from the shapes of $D$ to the shapes of $D'$ that
+preserves arities and comparisons. The inclusions of $D$ and $D'$ into $D + D'$, and of $D_n$ and of the partial sums
+into $\sum_n D_n$, are embeddings. A set $S$ of shapes of $D$ is \emph{initial} if the elements of $D(\mathrm{On})$
+with shape in $S$ form an initial segment of $D(\mathrm{On})$; the restriction $D{\restriction}S$ is then a dilator
+and its inclusion an embedding.
+
+\subsection{Recursive dilators and \texorpdfstring{$\Xi$}{Xi}}
+
+\begin{statement}\head{Definition 2.3} A dilator is \emph{recursive} if its set of shapes is a decidable set of
+natural numbers and its arity function and comparison are computable (patterns coded by natural numbers).
+\end{statement}
+
+Girard's recursive dilators (Girard, Volume II, Definition 8.2.23) satisfy in addition that $D(n)$ is finite for
+finite $n$; Lemma 7.2 shows that they are recursive in the present sense. Finite sums of recursive dilators are
+recursive, and so are $c_n$ for $n \le \omega$ and $\mathrm{Id}$.
+
+Let $D_n$ be the dilator whose shapes, arities and comparison are computed by the $n$-th partial recursive
+function in a standard enumeration, if that function is total and the result is a dilator, and the empty dilator
+otherwise. Put
+\[ \Xi = \sum_n D_n . \]
+The dilator $\Xi$ depends on the enumeration, which we fix. Each partial sum $\Xi_{<n} = D_0 + \dots + D_{n-1}$ is recursive, and every recursive
+dilator equals $D_n$ for infinitely many $n$, so it embeds into $\Xi$. Below, an element of $\Xi(X)$ is written $(n, d)$ with $d \in D_n(X)$.
+
+\subsection{Composition}
+
+\begin{statement}\head{Definition 2.4} Let $D$ and $E$ be dilators. For a linear order $X$, $(D\circ E)(X)$ is the
+set of expressions $(s; e_1, \dots, e_k)$ with $s$ a shape of $D$, $k = \operatorname{ar}(s)$ and $e_1 < \dots < e_k$
+in $E(X)$. Two such expressions are compared by $\operatorname{cmp}_D(s, s', P)$, where $P$ is the pattern of $\vec e$
+and $\vec e\,'$ in $E(X)$. The support of $(s; \vec e)$ is the union of the supports of the $e_i$.
+\end{statement}
+
+So $(D\circ E)(X) = D(E(X))$. It is a dilator in the sense of Definition 2.1: a shape of $D\circ E$ consists of a
+shape $s$ of $D$, shapes of $E$ for the $e_i$, and the pattern in which the supports of the $e_i$ merge into one
+increasing sequence; the comparison of two such shapes at a pattern is computed from $\operatorname{cmp}_E$ and
+$\operatorname{cmp}_D$. For every ordinal $\alpha$, $(D\circ E)(\alpha)$ is $D$ applied to the well-order
+$E(\alpha)$, hence well-ordered, and distinct expressions do not compare as equal. If $D$ and $E$ are recursive, so
+is $D\circ E$. An embedding of $D$ into $D'$ induces an embedding of $D\circ E$ into $D'\circ E$, and an embedding of
+$E$ into $E'$ induces one of $D\circ E$ into $D\circ E'$, applied to the shapes of $E$ inside a shape of $D\circ E$.
+An initial set $S$ of shapes of $D$ gives the initial set of shapes of $D\circ E$ whose outer shape is in $S$, with
+restriction $(D{\restriction}S)\circ E$. Composition distributes over sums on the left, $(\sum_n D_n)\circ E =
+\sum_n (D_n\circ E)$, and $c_x\circ E = c_x$. It is associative: $((D\circ E)\circ F)(X)$ and $(D\circ(E\circ F))(X)$
+are both $D(E(F(X)))$, and the correspondence between their shapes is computable and preserves comparisons.
+
+\subsection{The fixed point \texorpdfstring{$\psi(D)$}{psi(D)}}
+
+Let $D$ be a dilator. A \emph{$D$-term} is a finite expression $s(t_1, \dots, t_n)$ with $s$ a shape of $D$,
+$n = \operatorname{ar}(s)$, and $D$-terms $t_1, \dots, t_n$, its \emph{arguments}; a shape of arity $0$ is a term by
+itself.
+
+\begin{statement}\head{Definition 2.5} (1) The comparison of two $D$-terms is defined by recursion on their total
+number of symbols: $s(t_1, \dots, t_n)$ is compared with $s'(t'_1, \dots, t'_m)$ by $\operatorname{cmp}_D(s, s', P)$,
+where $P$ is the matrix of the comparisons of the $t_i$ with the $t'_j$; if $P$ is not the pattern of two increasing
+sequences, the value is $<$.
+
+(2) $T(D)$ is the set of $D$-terms $s(t_1, \dots, t_n)$ such that each $t_i$ is in $T(D)$, $t_1 < \dots < t_n$, and
+$t_i < s(t_1, \dots, t_n)$ for every $i$.
+\end{statement}
+
+\begin{statement}\head{Fact 2.6} For every dilator $D$, the comparison is a well-ordering of $T(D)$, and two terms
+compare as equal only if they are the same term (Freund and Rathjen, Sections 2 and 3).
+\end{statement}
+
+Let $\psi(D) = \operatorname{ot} T(D)$, a countable ordinal. For $t \in T(D)$ let $\operatorname{rk}(t)$ be the order
+type of the terms below $t$, and for $t = s(t_1, \dots, t_n)$ let its \emph{canonical argument} be
+\[ \pi(t) = (s; \operatorname{rk}(t_1), \dots, \operatorname{rk}(t_n)) \in D(\psi(D)) . \]
+
+\begin{statement}\head{Lemma 2.7} (a) Every element of the support of $\pi(t)$ is smaller than
+$\operatorname{rk}(t)$. (b) For $t, t' \in T(D)$: $t < t'$ if and only if $\pi(t) < \pi(t')$ in $D(\psi(D))$.
+(c) Every $\xi < \psi(D)$ is $\operatorname{rk}(t)$ for exactly one $t \in T(D)$.
+\end{statement}
+
+\begin{proof} (a) Each argument $t_i$ of $t$ is below $t$. (b) $\operatorname{rk}$ is strictly increasing, so the
+pattern of the arguments of $t$ and $t'$ is the pattern of their ranks, and the comparison of $t$ with $t'$ is by
+definition that of $\pi(t)$ with $\pi(t')$. (c) $\operatorname{rk}$ is the isomorphism of $T(D)$ onto its order type.
+\end{proof}
+
+So $f = \pi \circ \operatorname{rk}^{-1}$ embeds $\psi(D)$ into $D(\psi(D))$ with the support of $f(\xi)$ below
+$\xi$, and by Definition 2.5 (2) and Lemma 2.7 (b) its range is the set of $y \in D(\psi(D))$ with $f(\xi) < y$ for
+every $\xi$ in the support of $y$. This is a $1$-fixed point in the sense of Freund and Rathjen (their Definition 1.4).
+
+\begin{statement}\head{Examples 2.8} (1) $T(c_x)$ consists of the shapes of $c_x$, so $\psi(c_x) = x$.
+(2) $\psi(c_1 + \mathrm{Id}) = \omega$: the terms are $\star$, $s(\star)$, $s(s(\star))$, \dots{} in this order.
+(3) A dilator without shapes of arity $0$ has no terms; so $\psi(\mathrm{Id}) = 0$.
+\end{statement}
+
+\begin{statement}\head{Lemma 2.9} (a) If $D$ embeds into $D'$ then $\psi(D) \le \psi(D')$. (b) If $S$ is an initial set
+of shapes of $D$, then $T(D{\restriction}S)$ is the set of terms of $T(D)$ with outermost shape in $S$, and it is an
+initial segment of $T(D)$.
+\end{statement}
+
+\begin{proof} (a) Replacing each shape by its image maps $T(D)$ into $T(D')$ and preserves comparisons, by induction
+on the number of symbols. (b) By (a), $T(D{\restriction}S) \subseteq T(D)$. Let $t \in T(D)$ have outermost shape in
+$S$. Each argument $t_i$ is below $t$, so $\pi(t_i) < \pi(t)$ by Lemma 2.7, and the outermost shape of $t_i$ is in
+$S$ because $S$ is initial. By induction on the number of symbols each $t_i$, and then $t$, lies in
+$T(D{\restriction}S)$. The same argument shows that a term below a term with outermost shape in $S$ has its outermost
+shape in $S$.
+\end{proof}
+
+\begin{statement}\head{Lemma 2.10} Let $\nu = \psi(\Xi\circ\Xi)$. (a) $\nu = \sup_n \psi(\Xi_{<n}\circ\Xi)$. (b) For
+every recursive dilator $F$, $\psi(F\circ\Xi) < \nu$.
+\end{statement}
+
+\begin{proof} (a) The shapes of $\Xi\circ\Xi$ whose outer shape has index below $n$ form an initial set, because the
+outer comparison compares the index first; the restriction is $\Xi_{<n}\circ\Xi$. By Lemma 2.9 (b) the sets
+$T(\Xi_{<n}\circ\Xi)$ form an increasing chain of initial segments of $T(\Xi\circ\Xi)$ whose union is
+$T(\Xi\circ\Xi)$, so the order types have supremum $\nu$. (b) $F = D_n$ for some $n$, so $F\circ\Xi$ embeds into
+$\Xi_{<n+1}\circ\Xi$ and $\psi(F\circ\Xi) \le \psi(\Xi_{<n+1}\circ\Xi)$ by Lemma 2.9 (a). Take $m > n$ with $D_m =
+c_1$; its shape of arity $0$ is a term of $T(\Xi\circ\Xi)$ above every term of $T(\Xi_{<n+1}\circ\Xi)$. So
+$T(\Xi_{<n+1}\circ\Xi)$ is a proper initial segment of $T(\Xi\circ\Xi)$, and $\psi(\Xi_{<n+1}\circ\Xi) < \nu$.
+\end{proof}
+
+\subsection{The constructible hierarchy and \texorpdfstring{$\sigma$}{sigma}}
+
+$L_{\alpha}$ is G\"odel's constructible hierarchy. A level $L_{\alpha}$ is \emph{locally countable} if every element
+of $L_{\alpha}$ is countable inside $L_{\alpha}$. Kripke--Platek set theory and admissible sets are treated in
+Barwise (1975). We use the following standard facts.
+\begin{itemize}
+\item[(L1)] For limit $\lambda > \omega$ the relation $z = L_a$ is $\Delta_1$ over $L_{\lambda}$ for $a < \lambda$,
+  by one formula for all such $\lambda$; $\Delta_0$ formulas are absolute between transitive sets; $\Sigma_1$
+  formulas persist upward from $L_{\beta}$ to $L_{\gamma}$ for $\beta < \gamma$ (Devlin, Chapter II; Barwise,
+  Chapter II).
+\item[(L2)] Every arithmetical relation on natural numbers is defined over every $L_{\lambda}$, $\lambda > \omega$, by
+  a $\Delta_0$ formula with the parameters $\omega$ and $L_{\omega}$, since its number quantifiers are bounded by
+  $\omega$ and finite computations are elements of $L_{\omega}$.
+\item[(L3)] If $\rho$ is admissible and $\prec$ is a well-founded relation that is an element of $L_{\rho}$, its rank
+  function is an element of $L_{\rho}$ ($\Sigma$-recursion; Barwise, Chapter I).
+\item[(L4)] For limit $\lambda > \omega$, $L_{\lambda}$ satisfies $\Delta_0$-separation. Hence $L_{\lambda}$ is admissible
+  if and only if it satisfies collection for the one $\Sigma_1$ formula $\exists \beta\,(p \in L_{\beta} \wedge
+  L_{\beta} \models \theta[p])$, with $\theta$ and $p$ as variables: every $\Delta_0$ instance of collection is
+  an instance of it, by (L1).
+\end{itemize}
+The relation $<_L$ is the canonical well-order of $L$; for limit $\lambda > \omega$ its restriction to $L_{\lambda}$ is
+defined over $L_{\lambda}$ by one formula, the same for all such $\lambda$ (Devlin, Chapter II).
+
+The \emph{satisfaction relation} of a set $M$ is the set of pairs $(\varphi, a)$ with $\varphi$ a formula (coded
+by a natural number) and $a$ an assignment into $M$ such that $(M, \in) \models \varphi[a]$; it is characterised by
+Tarski's clauses, by induction on formulas.
+
+\begin{statement}\head{Lemma 2.11} If $\alpha > \omega$ is $\Sigma^1_1$-reflecting, then $\alpha$ is admissible and a
+limit of admissible ordinals.
+\end{statement}
+
+\begin{proof} \emph{Limit.} If $\alpha = \gamma + 1$, the first-order statement ``$\gamma$ is the largest ordinal''
+holds in $L_{\alpha}$ (as a $\Sigma^1_1$ statement with an unused predicate) and fails in every $L_{\beta}$ with
+$\gamma \in L_{\beta}$ and $\beta < \alpha$, since there $\beta \le \gamma$ is impossible. \emph{Admissible.} By
+(L4) it suffices to verify one instance of collection: let $a, \vec q \in L_{\alpha}$ with $\forall x \in a\,
+\exists y\, \chi(x, y, \vec q)$ in $L_{\alpha}$, $\chi$ the $\Sigma_1$ formula of (L4). Reflect this statement to some
+$L_{\beta}$, $\beta < \alpha$, containing $a$ and $\vec q$; then $L_{\beta} \in L_{\alpha}$ bounds witnesses, which
+remain witnesses in $L_{\alpha}$ by upward persistence. \emph{Limit of admissibles.} Let $\gamma < \alpha$. Let $R$
+be the satisfaction relation of $L_{\alpha}$, and let $\varphi$ say: ``$R$ obeys Tarski's clauses for all formulas,
+$R$ contains every axiom of KP, and $\gamma$ exists''. This is a single first-order statement about $(L_{\alpha}, \in,
+R)$, since formulas are natural numbers. Reflect it to $L_{\beta}$ with $\gamma \in L_{\beta}$, $\beta < \alpha$ and a
+relation $R'$. Tarski's clauses determine $R'$ to be the satisfaction relation of $L_{\beta}$, by induction on
+formulas, so $L_{\beta} \models \mathrm{KP}$, and $\gamma < \beta < \alpha$ with $\beta$ admissible ($\beta > \omega$
+because $\omega$ is a parameter we may add).
+\end{proof}
+
+\begin{statement}\head{Lemma 2.12} $\sigma$ exists and is countable. It is admissible and a limit of admissible
+ordinals. For every admissible $\rho \le \sigma$, $L_{\rho}$ is locally countable.
+\end{statement}
+
+\begin{proof} Lemma 7.3 shows that Ressayre's ordinal $s_0$ (the least ordinal that is not $\beta$-definable, Section 7), which is
+countable, is $\Sigma^1_1$-reflecting in the
+present sense; so $\sigma$ exists and $\sigma \le s_0$. Lemma 2.11 gives the second sentence. Let $\rho \le \sigma$ be
+admissible and $x \in L_{\rho}$, say $x \in L_{\gamma}$ with $\omega \le \gamma < \rho$. As $\gamma < s_0$, every
+ordinal below $\gamma$ is $\Sigma_1$-definable from $\gamma$ in $L_{\gamma^+}$ (Ressayre, Fact 1 before Theorem
+III.10), so $\gamma$ is countable in $L_{\gamma^+}$: an infinite ordinal $\gamma$ is countable in $L_{\gamma^+}$ if
+and only if every ordinal below it is $\Sigma_1$-definable from $\gamma$ in $L_{\gamma^+}$ (\emph{Where the
+parameter-free $\delta$ first exceeds Girard's $\Xi_1$}, Lemma 2.3). Then $L_{\gamma}$, and with it $x$, is countable in $L_{\gamma^+} \subseteq L_{\rho}$.
+\end{proof}
+
+%%% UPPER BOUND
+\section{The upper bound: codes and their order}
+
+In Sections 3 to 6 we fix a recursive dilator $F$, computed by the partial recursive function with index $k_F$, and
+write $\nu_F = \psi(F\circ\Xi)$. The aim is $\nu_F < \sigma$.
+
+\textbf{Codes.} Natural numbers are the finite ordinals. A finite list $l = (l_0, \dots, l_{m-1})$ of ordinals is
+coded by the set $\{\langle i, l_i\rangle : i < m\}$. For $n \in \omega$, if the $n$-th partial recursive function is
+total, \emph{table $n$} is the set of shapes, the arities and the comparison that it computes; $D_n$ is table $n$ if
+table $n$ is a dilator and empty otherwise. An \emph{argument of table $n$} is a pair $\langle s, l\rangle$ with $s$
+a shape of table $n$ and $l$ an increasing list of ordinals of length $\operatorname{ar}(s)$; when table $n$ is a
+dilator it stands for $(s; l) \in D_n(\mathrm{On})$. A \emph{$\Xi$-code} is a pair $\langle n, a\rangle$ with $a$ an
+argument of table $n$. An argument $\langle s, l\rangle$ is \emph{below} $\langle s', l'\rangle$ in table $n$ if
+table $n$ gives the value $<$ at $s, s'$ and the pattern of $l$ and $l'$. $\Xi$-codes are ordered by
+\[ \langle n, a\rangle \lhd \langle n', a'\rangle \iff n < n' \text{, or } n = n' \text{ and $a$ is below $a'$ in table
+$n$.} \]
+A \emph{code} is a pair $\langle t, g\rangle$ with $t$ a shape of $F$ and $g$ a function on $\operatorname{ar}(t)$
+whose values are $\Xi$-codes. The \emph{top code} $\top$ is the empty set. All these sets lie in $L_{\lambda}$ for
+every limit $\lambda > \omega$ above the ordinals they mention.
+
+``The $n$-th partial recursive function is total'', ``$s$ is a shape of table $n$ of arity $m$'' and ``table $n$
+gives the value $<$ at shapes $s, s'$ and pattern $P$'' are arithmetical, hence $\Delta_0$ in the parameters $\omega$
+and $L_{\omega}$ by (L2); so is the corresponding statement about $F$, with the parameter $k_F$. Applied to the codes
+above, the relation $\lhd$ is then $\Delta_0$ in these parameters.
+
+\textbf{Availability.} Let $\mathrm{Wf}(n)$ be the $\Pi_2$ formula: ``for every ordinal $\alpha$ there are a limit
+level $L_{\beta}$ with $\alpha \in L_{\beta}$ and a map $f$ from the arguments of table $n$ that lie in $L_{\beta}$ to
+the ordinals such that $a$ below $a'$ in table $n$ implies $f(a) < f(a')$''. An index $n$ is \emph{available at
+$\rho$} if the $n$-th function is total and $L_{\rho} \models \mathrm{Wf}(n)$.
+
+\begin{statement}\head{Definition 3.1} For a limit $\rho > \omega$:
+\begin{itemize}
+\item $B_{\rho}$ is the set of $x \in L_{\rho}$ such that $x = \top$, or $x = \langle t, g\rangle$ is a code whose
+  $\Xi$-codes have indices available at $\rho$ and satisfy $g(0) \lhd g(1) \lhd \dots \lhd g(\operatorname{ar}(t)-1)$;
+\item $y <_{\rho} x$ holds if either $x = \top \ne y$, or $x = \langle t, g\rangle$, $y = \langle t', g'\rangle$ are
+  codes, for all $i, j$ exactly one of $g'(i) \lhd g(j)$, $g'(i) = g(j)$, $g(j) \lhd g'(i)$ holds, and $F$ gives the
+  value $<$ at the shapes $t', t$ and the matrix whose entry at $(i, j)$ is accordingly $<$, $=$ or $>$.
+\end{itemize}
+\end{statement}
+
+The relation $<_{\rho}$ is $\Delta_0$ in the parameters $\omega$, $L_{\omega}$, $k_F$, so it is the same relation for
+every $\rho$; we keep the index to recall where it is evaluated. Both $B_{\rho}$ and $<_{\rho}$ are defined over
+$L_{\rho}$ by fixed first-order formulas $\varphi_B(x)$ and $\varphi_<(y, x)$ with the parameters $\vec p = (\omega,
+L_{\omega}, k_F)$, the same for every limit $\rho > \omega$.
+
+\textbf{Codes of elements.} An element $(n, (s; l))$ of $\Xi(\mathrm{On})$ has the $\Xi$-code $\langle n, \langle
+s, l\rangle\rangle$, and two elements of $\Xi(\mathrm{On})$ compare as their $\Xi$-codes do in $\lhd$, because $\Xi$
+compares the index first and then uses $D_n$. The \emph{code} of an element $(t; e_1, \dots, e_m)$ of
+$(F\circ\Xi)(\mathrm{On})$ is $\langle t, i \mapsto \text{the $\Xi$-code of } e_{i+1}\rangle$.
+
+\begin{statement}\head{Lemma 3.2} (a) If $a < b$ in $(F\circ\Xi)(\mathrm{On})$, then $\operatorname{code}(a)
+<_{\rho} \operatorname{code}(b)$ for every limit $\rho > \omega$. (b) If $\delta$ is admissible and $a \in
+(F\circ\Xi)(\delta)$, then $\operatorname{code}(a) \in B_{\delta}$.
+\end{statement}
+
+\begin{proof} (a) $F\circ\Xi$ compares $a$ and $b$ by $F$ at the pattern of their $\Xi$-components, and that pattern
+is the matrix of $\lhd$-comparisons of their $\Xi$-codes. (b) The code lies in $L_{\delta}$ because its ordinals are
+below $\delta$. Each index $n$ in it has $D_n$ nonempty, so the $n$-th function is total and computes a dilator; by
+Lemma 4.1 (b) below, $n$ is available at $\delta$. The $\Xi$-codes are $\lhd$-increasing because the $e_i$ are
+increasing.
+\end{proof}
+
+\section{The upper bound: well-foundedness at \texorpdfstring{$\sigma$}{sigma}}
+
+Say that table $n$ is \emph{well-founded below $\alpha$} if there is no infinite sequence of arguments of table $n$
+with ordinals below $\alpha$ that descends in the order of table $n$.
+
+\begin{statement}\head{Lemma 4.1} Let $n$ be an index whose function is total. (a) If $\rho > \omega$ is a limit and
+$L_{\rho} \models \mathrm{Wf}(n)$, then table $n$ is well-founded below every $\alpha < \rho$. (b) If $\rho$ is
+admissible and table $n$ is well-founded below every $\alpha < \rho$, then $L_{\rho} \models \mathrm{Wf}(n)$.
+\end{statement}
+
+\begin{proof} (a) Given $\alpha < \rho$, $\mathrm{Wf}(n)$ gives a limit $\beta$ with $\alpha < \beta$ and a map $f$
+that is strictly increasing along table $n$ on the arguments in $L_{\beta}$, which include all arguments with ordinals
+below $\alpha$; by (L1) the statement means this in $L_{\rho}$. A descending sequence would give a descending sequence
+of ordinals. (b) Given $\alpha < \rho$, let $\beta = \alpha + \omega < \rho$. The set of arguments of table $n$ in
+$L_{\beta}$, ordered by table $n$, is an element of $L_{\rho}$ by $\Delta_0$-separation, and it is well-founded,
+because its ordinals are below $\beta$ and table $n$ is well-founded below $\beta$. Its rank function is in $L_{\rho}$
+by (L3) and is the required $f$.
+\end{proof}
+
+\begin{statement}\head{Lemma 4.2} Every index available at $\sigma$ has its table well-founded below $\sigma$.
+\end{statement}
+
+\begin{proof} Let $n$ be available at $\sigma$. By Lemma 4.1 (a) at $\rho = \sigma$, table $n$ is well-founded below
+every $\alpha < \sigma$. Suppose it is not well-founded below $\sigma$, and let $R$ be the set of terms of a
+descending sequence of arguments with ordinals below $\sigma$. Then $R \subseteq L_{\sigma}$ and $(L_{\sigma}, \in,
+R)$ satisfies: ``$R$ is a nonempty set of arguments of table $n$, and every element of $R$ has a smaller one in $R$ in
+the order of table $n$''. This is a first-order statement with the parameters $\omega$, $L_{\omega}$, $n$ (by (L2)).
+As $\sigma$ is $\Sigma^1_1$-reflecting, there are $\beta < \sigma$ and $R' \subseteq L_{\beta}$ satisfying it in
+$L_{\beta}$; the order of table $n$ is $\Delta_0$, so the statement means the same in $L_{\beta}$. Choosing
+successively smaller elements of $R'$ gives a descending sequence of arguments with ordinals below $\beta$, contrary
+to the first sentence.
+\end{proof}
+
+\begin{statement}\head{Lemma 4.3} The relation $<_{\sigma}$ is well-founded on $B_{\sigma}$.
+\end{statement}
+
+\begin{proof} Let $\mathcal E$ be the set of $\Xi$-codes in $L_{\sigma}$ whose indices are available at $\sigma$. The
+relation $\lhd$ on $\mathcal E$ is well-founded: it compares indices first, and for a fixed index it is the order of
+its table on arguments with ordinals below $\sigma$, which is well-founded by Lemma 4.2. Let $r$ be its rank
+function; it is strictly increasing along $\lhd$. Send a code $\langle t, g\rangle \in B_{\sigma}$ to
+\[ \bar x = (t; r(g(0)), \dots, r(g(\operatorname{ar}(t) - 1))) \in F(\mathrm{On}) , \]
+an element of $F(\mathrm{On})$ because the list is increasing. If $y <_{\sigma} x$ for codes $x, y$, each entry of
+the matrix in Definition 3.1 is the comparison of the corresponding ranks, so the matrix is the pattern of the two rank
+lists and $F$ puts $\bar y$ below $\bar x$. As $F(\gamma)$ is well-ordered for every $\gamma$, there is no infinite
+$<_{\sigma}$-descending sequence of codes, and $\top$ adds one element on top.
+\end{proof}
+
+\section{The upper bound: certificates}
+
+In this section $B_{\rho}$, $<_{\rho}$, $\varphi_B$, $\varphi_<$ and $\vec p$ are as in Section 3. Only one property
+of them is used: for every limit $\rho > \omega$, $B_{\rho} = \{x \in L_{\rho} : L_{\rho} \models \varphi_B(x)\}$, and
+for $x, y \in L_{\rho}$, $y <_{\rho} x$ if and only if $L_{\rho} \models \varphi_{<}(y, x)$.
+
+\begin{statement}\head{Definition 5.1} A \emph{certificate} is a set $Q$ of pairs $\langle x, \delta\rangle$, its
+\emph{rows}, such that for every row $\langle x, \delta\rangle$: $\delta$ is admissible, $\vec p \in L_{\delta}$, $x \in
+B_{\delta}$, and every $y \in B_{\delta}$ with $y <_{\delta} x$ has a row $\langle y, \eta\rangle \in Q$ with $\eta <
+\delta$. The ordinal $\delta$ is the \emph{height} of the row.
+\end{statement}
+
+\begin{statement}\head{Lemma 5.2} (a) There is a formula $\mathrm{Cert}(Q)$ that, in every limit level $L_{\lambda}$
+with $\lambda > \omega$ and $Q, \vec p \in L_{\lambda}$, holds if and only if $Q$ is a certificate.
+
+(b) Let $\mathrm{Ref}(x)$ be the conjunction of: ``every set belongs to a set''; ``$\omega$ exists''; the instance of collection
+in (L4); $\varphi_B(x)$; and ``every $y$ with $\varphi_B(y)$ and $\varphi_{<}(y, x)$ has a row $\langle y, \eta\rangle$
+in some $Q$ with $\mathrm{Cert}(Q)$''. If $\lambda < \sigma$ and $L_{\lambda} \models \mathrm{Ref}[x]$ with $\vec p \in
+L_{\lambda}$, then $Q = U \cup \{\langle x, \lambda\rangle\}$ is a certificate in $L_{\sigma}$, where $U$ is the
+union of the certificates that are elements of $L_{\lambda}$.
+\end{statement}
+
+\begin{proof} (a) $\mathrm{Cert}(Q)$ says, for each $\langle x, d\rangle \in Q$: there is $N$ with $N = L_d$ (by
+(L1)); $d$ contains $\omega$ and has no largest element; the satisfaction relation of $N$ contains every axiom of KP;
+and the clauses of Definition 5.1 for this row, with $B_d$ and $<_d$ computed by satisfaction in $N$. The
+satisfaction relation of a set is obtained by a recursion along $\omega$ and is $\Delta_1$ over every limit level
+$L_{\lambda}$, $\lambda > \omega$, containing the set; so $\mathrm{Cert}$ means what it says there.
+
+(b) The first two conjuncts fail in $L_0$ and in every successor level $L_{\mu+1}$ (where $L_{\mu}$ belongs to no
+set), so $\lambda$ is a limit above $\omega$, and by (L4) the third makes $\lambda$ admissible. By (a) and (L1) the
+remaining conjuncts mean what they say in $L_{\lambda}$. $U$ is definable over $L_{\lambda}$ as $\{r : \exists Q\,
+(\mathrm{Cert}(Q) \wedge r \in Q)\}$, so $U \in L_{\lambda+1} \subseteq L_{\sigma}$, and $Q \in L_{\sigma}$. Every row of
+$U$ has its required rows inside its own certificate, hence in $U$. For the new row: $\lambda$ is admissible, $x \in
+B_{\lambda}$, and each $y \in B_{\lambda}$ with $y <_{\lambda} x$ has a row $\langle y, \eta\rangle$ in a
+certificate that is an element of $L_{\lambda}$, so $\eta < \lambda$ and the row is in $U$.
+\end{proof}
+
+\begin{statement}\head{Lemma 5.3} (Certificate lemma.) Let $\vec p \in L_{\sigma}$ and suppose $<_{\sigma}$ is
+well-founded on $B_{\sigma}$. Then every $x \in B_{\sigma}$ has a row $\langle x, \lambda\rangle$ with $\lambda <
+\sigma$ in some certificate $Q \in L_{\sigma}$.
+\end{statement}
+
+\begin{proof} By induction along $<_{\sigma}$. Let $x \in B_{\sigma}$ and assume the claim for every $y \in B_{\sigma}$
+with $y <_{\sigma} x$. Then $L_{\sigma} \models \mathrm{Ref}[x]$: $\sigma$ is a limit above $\omega$ and admissible (Lemma 2.12),
+and the last conjunct is the induction hypothesis, read through Lemma 5.2 (a). $\mathrm{Ref}$ is a first-order formula with
+parameters $x$ and $\vec p$; regarding it as a $\Sigma^1_1$ statement with an unused predicate and reflecting, we get
+$\lambda < \sigma$ with $x, \vec p \in L_{\lambda}$ and $L_{\lambda} \models \mathrm{Ref}[x]$. Lemma 5.2 (b) gives a certificate
+$Q \in L_{\sigma}$ containing $\langle x, \lambda\rangle$.
+\end{proof}
+
+
+\section{The upper bound: the descent}
+
+By Lemma 2.7, for $\xi < \nu_F$ let $t_\xi$ be the term of $T(F\circ\Xi)$ of rank $\xi$ and $a_\xi =
+\operatorname{code}(\pi(t_\xi))$. The ordinals of $a_\xi$ are
+below $\xi$, and $\eta < \xi$ implies $a_\eta <_{\rho} a_\xi$ for every $\rho$ (Lemmas 2.7 and 3.2 (a)).
+
+\begin{statement}\head{Lemma 6.1} Let $Q$ be a certificate. No row $\langle x, \delta\rangle$ of $Q$ satisfies
+$\delta < \nu_F$ and $a_\delta <_{\delta} x$.
+\end{statement}
+
+\begin{proof} Suppose otherwise and take such a row with $\delta$ least. As $\delta$ is admissible and the ordinals of
+$a_\delta$ are below $\delta$, $a_\delta \in B_{\delta}$ by Lemma 3.2 (b). So $Q$ has a row $\langle a_\delta,
+\eta\rangle$ with $\eta < \delta$. Then $\eta < \nu_F$ and $a_\eta <_{\eta} a_\delta$, so this row has the property
+at a smaller height.
+\end{proof}
+
+\begin{statement}\head{Lemma 6.2} $\nu_F < \sigma$.
+\end{statement}
+
+\begin{proof} By Lemma 4.3, $<_{\sigma}$ is well-founded on $B_{\sigma}$, and $\top \in B_{\sigma}$. Lemma 5.3 gives a
+certificate with a row $\langle \top, \lambda\rangle$, $\lambda < \sigma$. If $\lambda < \nu_F$, then $a_\lambda
+<_{\lambda} \top$ contradicts Lemma 6.1. So $\nu_F \le \lambda < \sigma$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 2] Lemma 6.2.
+\end{proof}
+
+%%% PROPOSITION 3
+\section{The next admissible ordinal below \texorpdfstring{$\sigma$}{sigma}}
+
+This section proves Proposition 3 from Girard's theorem. We follow Ressayre: an ordinal $\alpha$ is
+\emph{$\beta$-definable} if there is a first-order sentence $\theta$ in a language consisting of $<$ and finitely many
+further relation symbols such that $(\alpha, <)$ is the only ordinal that has an expansion satisfying $\theta$; and
+$s_0$ is the least ordinal that is not $\beta$-definable. Several relation symbols can be merged into one, so this is
+Ressayre's definition. Girard's definition (Volume II, Definition 11.B.4, by recursive theories all of whose
+$\beta$-models have the same ordinal) is equivalent, because a class of ordinals is of the above form exactly when it
+is the class of ordinal heights of $\beta$-models of a recursive theory (Ressayre, Theorem III.5).
+
+\begin{statement}\head{Lemma 7.1} For every countable ordinal $u$, $\psi(c_u + \Xi) \ge \operatorname{ot}\Xi(u)$. In particular
+$\psi(c_u + \Xi) \ge \operatorname{ot} E(u)$ for every recursive dilator $E$.
+\end{statement}
+
+\begin{proof} For $y < u$ write $\bar y$ for the shape $y$ of $c_u$, a term of $T(c_u + \Xi)$. For an element $(n, (s;
+y_1, \dots, y_k))$ of $\Xi(u)$, the term $(n, s)(\bar y_1, \dots, \bar y_k)$ lies in $T(c_u + \Xi)$: its arguments are
+increasing, and each is below it because every term with a shape of $c_u$ is below every term with a shape of $\Xi$.
+Two such terms are compared by $\Xi$ at the pattern of their arguments, which is the pattern of the $y_i$. So
+$\Xi(u)$ is order-isomorphic to a subset of $T(c_u + \Xi)$, and $\operatorname{ot}\Xi(u) \le \psi(c_u + \Xi)$. A
+recursive $E$ is one of the $D_n$, and $E(u)$ is isomorphic to a subset of $\Xi(u)$.
+\end{proof}
+
+\begin{statement}\head{Lemma 7.2} Every recursive dilator in Girard's sense (Volume II, Definition 8.2.23) is
+isomorphic to a recursive dilator in the sense of Definition 2.3: their values at every ordinal are isomorphic.
+\end{statement}
+
+\begin{proof} Let $F$ be a dilator with $F(n)$ finite for all $n$ and with the map $f \mapsto F(f)$ on finite ordinals
+recursive. By Girard's normal form theorem (Girard 1981, Theorem 2.3.12) every element of $F(X)$ is uniquely of the
+form $F(f)(z)$ where $(z, n)$ is in the trace of $F$ (that is, $z \in F(n)$ is not in the image of $F(g)$ for any
+non-surjective increasing $g$ into $n$) and $f$ is an increasing map from $n$ into $X$; and the comparison of $F(f)(z)$
+with $F(f')(z')$ depends only on $z$, $z'$ and the pattern of the ranges of $f$ and $f'$, being their comparison in
+$F(m)$ for any finite $m$ realising that pattern. As $F(n)$ is finite and computable, the trace is a decidable set,
+and the comparison is computable. Taking the trace as shapes, $n$ as the arity of $(z, n)$, and this comparison gives
+a recursive dilator $D$ in the sense of Definition 2.3, with $D(X) \cong F(X)$.
+\end{proof}
+
+\begin{statement}\head{Lemma 7.3} $s_0$ is $\Sigma^1_1$-reflecting in the sense of Section 1. Hence $\sigma$ exists
+and $\sigma \le s_0$.
+\end{statement}
+
+\begin{proof} Ressayre proves that $s_0$ is a limit of admissible ordinals (Fact 2 before Theorem III.10) and that
+for every sentence $\theta$ as above, if $(s_0, <)$ has an expansion satisfying $\theta$ then so does some $(\gamma,
+<)$ with $\gamma < s_0$ (Theorem III.10 (d)). We transfer this to levels of $L$.
+
+Let $(L_{s_0}, \in, R) \models \varphi(p)$ with $p \in L_{s_0}$; a tuple of parameters is replaced by the finite
+sequence $p$ of its entries, which lies in a limit level $L_{\gamma}$ with $\gamma > \omega$ exactly when the entries
+do. Let $\zeta$ be the order type of the
+$<_L$-predecessors of $p$. Since $p \in L_{\xi}$ for some $\xi < s_0$ and some admissible $\rho$ lies in $(\xi,
+s_0)$, we have $\zeta < \rho < s_0$ by (L3). So $\zeta$ is $\beta$-definable, by a sentence $\chi$. Let $\Phi$ be
+the sentence, in the language of $<$, a binary symbol $E$, a constant $c$ and further relation symbols, which says:
+\begin{itemize}
+\item $<$ has no largest element, and some element other than the least has no immediate predecessor (so a well-order
+  of type $\gamma$ satisfies this exactly when $\gamma > \omega$ is a limit);
+\item the sentence $\theta_L$ of \emph{Where the parameter-free $\delta$ first exceeds Girard's $\Xi_1$}, Lemma 3.3
+  (L): a well-order $A$ has an expansion satisfying $\theta_L$ if and only if $A$ is infinite, and in every such
+  expansion $(A, E) \cong (L_{\beta}, \in)$, where $\beta$ is the order type of $A$;
+\item an additional relation is an order isomorphism from the $<_L$-predecessors of $c$ in $(A, E)$, ordered by the
+  $<_L$ of $(A, E)$, onto an initial segment of $A$, and that initial segment, with further relations, satisfies
+  $\chi$;
+\item an additional unary relation $R^*$ satisfies $\varphi(c)$ in $(A, E, R^*)$.
+\end{itemize}
+By the first clause $A$ has limit type above $\omega$, and $<_L$ is defined over such levels by one formula
+(Section 2.5), so these clauses are first order. $(s_0, <)$ has an expansion satisfying $\Phi$, since $s_0 > \omega$
+is a limit: transport $L_{s_0}$, $p$ and $R$ along the isomorphism
+of Lemma 3.3 (L). By Ressayre's theorem some $(\gamma, <)$ with $\gamma < s_0$ has one. Then $(A, E) \cong
+(L_{\gamma}, \in)$, the initial segment has type $\zeta$ because $\chi$ has only one model, so $c$ corresponds to the
+element of $L_{\gamma}$ with exactly $\zeta$ predecessors in $<_L$, which is $p$; and $R^*$ gives $R' \subseteq
+L_{\gamma}$ with $(L_{\gamma}, \in, R') \models \varphi(p)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition 3] Let $\omega \le u < \sigma$. By Lemma 7.3, $u < s_0$, so $u$ and every smaller
+ordinal are $\beta$-definable. By Girard's Corollary 11.B.7 (Volume II, p.~344, with Theorem 11.B.6), $u^+$ is the
+order type at $u$ of the sum $F_0 + F_1 + \cdots$ of all of Girard's recursive dilators. So every $x < u^+$ is below
+the order type at $u$ of a partial sum $F = F_0 + \dots + F_n$, which is again one of Girard's recursive dilators. By
+Lemma 7.2, $F(u)$ is isomorphic to $E(u)$ for a recursive dilator $E$, and by Lemma 7.1, $x < \psi(c_u + \Xi)$. Hence $u^+ \le \psi(c_u + \Xi)$.
+\end{proof}
+
+%%% LOWER BOUND
+\section{The lower bound: searches and names}
+
+From here to Section 12 let $\nu = \psi(\Xi\circ\Xi)$. We assume $\nu < \sigma$ and derive a contradiction. The
+admissible levels used below have height at most $\sigma$, so they are locally countable (Lemma 2.12).
+
+\subsection{Search trees}
+
+A \emph{search tree} is a set $T$ of finite sequences, closed under initial segments, whose entries are the symbols
+$0$, $1$ or ordinals (called \emph{labels}), such that membership of a sequence in $T$ depends only on its
+\emph{form}: the sequence of kinds of its entries and the order pattern of its labels. Membership therefore makes sense
+for sequences whose labels come from any linear order. For a linear order $X$, $D_T(X)$ is the set of such sequences
+in $T$ with labels from $X$, with entries compared by $0 < 1 <$ every label and labels as in $X$, ordered by the
+Kleene--Brouwer order: $u$ is below $v$ if $u$ properly extends $v$, or $u$ and $v$
+first differ at a position where the entry of $u$ is smaller.
+
+\begin{statement}\head{Lemma 8.1} $D_T$ is a dilator in the sense of Definition 2.1, with the forms as shapes and
+the labels as support, if and only if $T$ has no infinite branch. If membership of
+forms in $T$ is decidable, $D_T$ is then recursive and equals $D_n$ for infinitely many $n$.
+\end{statement}
+
+\begin{proof} The comparison of two nodes depends only on their forms and the pattern of their labels (Section 2.1). For an
+ordinal $\alpha$, $D_T(\alpha)$ is the Kleene--Brouwer order of the tree of nodes with labels below $\alpha$, a tree on
+the well-ordered set $\{0, 1\} + \alpha$; it is a well-order if and only if that tree has no infinite branch (Kechris,
+\emph{Classical Descriptive Set Theory}, Section 2.G). The second sentence follows from Definition 2.3.
+\end{proof}
+
+\subsection{Henkin searches}
+
+The theories below are in the language of set theory with constants $c_0, c_1, \dots$ and possibly one unary
+predicate $P$. Some constants of positive index are \emph{level constants}, written $d_0, d_1, \dots$ in increasing
+order of index, and some are \emph{designated}; each other constant is the \emph{Henkin constant} of exactly one
+sentence $\exists x\, \chi(x)$, and has a larger index than the constants of that sentence (so $c_0$ is the Henkin
+constant of a sentence without constants). Fix a recursive enumeration $\theta_0, \theta_1, \dots$ of all sentences
+in which $\theta_0$ mentions no constant, $\theta_n$ mentions only constants $c_i$ with $i \le n$, and the instance $\chi(c)$ for the Henkin constant
+$c$ of $\exists x\,\chi(x)$ comes after $\exists x\,\chi(x)$. A theory $\Theta$ is of \emph{standard form} if it is
+recursively enumerated, its $k$-th sentence mentions only constants $c_i$ with $i \le k$, and it consists of:
+\begin{itemize}
+\item KP and $V = L$, in the language of $\in$ alone;
+\item for each level constant $d$, the sentence ``$d = L_{\beta}$ for a limit $\beta > \omega$'';
+\item for each designated constant $c$, a sentence ``$c \in d$'' with $d$ a level constant;
+\item further sentences that are $\Delta_0$ in the language with $P$, with every quantifier bounded by a level
+  constant, and that mention only level and designated constants.
+\end{itemize}
+The \emph{Henkin search} for $\Theta$ is the search tree $T$ whose node of length $n$ assigns to each of $\theta_0,
+\dots, \theta_{n-1}$ an entry: $0$ if the sentence is false, and $1$ if it is true, except that a true sentence ``$c
+\in d$'' with $d$ a level constant carries an ordinal instead, its \emph{label}. A sequence belongs to $T$ if it and each of
+its initial segments, of length $n$ say, pass these checks:
+\begin{enumerate}
+\item[(i)] no contradiction follows from the first $n$ sentences of $\Theta$ and the assigned truth values,
+  by a proof with code below $n$;
+\item[(ii)] if $\exists x\,\chi(x)$ is true and the instance $\chi(c)$ for its Henkin constant is among $\theta_0,
+  \dots, \theta_{n-1}$, the instance is true;
+\item[(iii)] if ``$c \in d$'' and ``$c' \in d'$'', with $d, d'$ level constants, are true with labels $\lambda,
+  \lambda'$, and ``$c \in c'$'' is true, all among $\theta_0, \dots, \theta_{n-1}$, then $\lambda < \lambda'$;
+\item[(iv)] a side check, where one is specified; it depends only on the form of the sequence.
+\end{enumerate}
+Checks (i) and (ii) depend only on which entries are $0$, and (iii) only on the order of the labels, so $T$ is a
+search tree; it is decidable when the side check is.
+
+\begin{statement}\head{Lemma 8.2} Let $\Theta$ be of standard form, with Henkin search $T$.
+\begin{enumerate}
+\item[(a)] (Reading.) An infinite branch of $T$ gives, for each level constant $d$, a limit $a_d > \omega$, a value in
+  $L_{a_d}$ for each constant $c$ with ``$c \in d$'' true on the branch, and a set $R$, such that the sentences of
+  $\Theta$ other than KP and $V = L$ hold when each level constant $d$ is read as $L_{a_d}$ and $P$ as $R$. Every
+  element of $L_{a_d}$ is the value of such a constant. If all labels on the branch are below $\gamma$, then $a_d \le
+  \gamma$ for every $d$.
+\item[(b)] (Completion.) Interpret $P$ as a set $R \subseteq L_{\sigma}$, the level constants as levels $L_{\beta}$
+  with $\beta < \sigma$ a limit above $\omega$, the designated constants by elements of $L_{\sigma}$, and the Henkin
+  constant of $\exists x\,\chi(x)$ as the $<_L$-least $x \in L_{\sigma}$ with $(L_{\sigma}, \in, R) \models \chi(x)$,
+  or as $\emptyset$ if there is none. Suppose that the first $n$ sentences of $\Theta$ hold in $(L_{\sigma},
+  \in, R)$ and that the side check holds at every length up to $n$. Then the truth values of $\theta_0, \dots,
+  \theta_{n-1}$, with the rank of $x$ as the label of a true sentence ``$c \in d$'' in which $c$ denotes $x$, form a
+  node of $T$. The label of a true sentence ``$c \in d$'' is below the height of the level that interprets
+  $d$.
+\item[(c)] (Locality.) The node in (b) depends only on $R$ and on the interpretations of the level and designated
+  constants among $c_0, \dots, c_{n-1}$.
+\end{enumerate}
+\end{statement}
+
+\begin{proof} (a) The truth values on the branch form a complete set of sentences that contains $\Theta$, is
+consistent, because by (i) every proof of a contradiction is refuted at some length, and gives every true existential
+sentence a true instance, by (ii). So the term model $\mathfrak A$, whose elements are the constants with two of them
+identified when their equality is true, satisfies exactly the sentences true on the branch (Henkin's construction;
+Chang and Keisler, Section 2.1). Write $E$ for its membership relation. If $x \mathrel{E} y$ and both lie $E$-below
+level constants, then by (iii) every label of a sentence ``$c \in d$'' with $c$ denoting $x$ is below every label of
+such a sentence for $y$. Hence, by induction along $E$, the $E$-rank of such an $x$ is at most each of its labels,
+and the elements of the levels, and the levels, lie in the well-founded part $\mathfrak A_0$ of $\mathfrak A$: the elements from which no
+infinite $E$-descending sequence starts. Let $\mathrm{col}$ be the transitive collapse of $\mathfrak A_0$. As $\mathfrak A_0$ is closed downward under
+$E$, a $\Delta_0$ formula with parameters in $\mathfrak A_0$ holds in $\mathfrak A$ if and only if it holds of their images in $\mathrm{col}[\mathfrak A_0]$,
+with $P$ read as $R = \mathrm{col}[P^{\mathfrak A} \cap \mathfrak A_0]$, by induction on the formula.
+
+Let $d$ be a level constant, with $\mathfrak A \models d = L_{\beta}$. In $\mathfrak A$, $d$ is a limit level, so $\omega$, the sequence
+$\langle L_{\alpha} : \alpha < \beta\rangle$, and for each $\alpha < \beta$ the set of finite sequences from
+$L_{\alpha}$ and the satisfaction relation of $L_{\alpha}$, as computed in $\mathfrak A$, are sets all of whose elements lie in
+$d$; so they lie in $\mathfrak A_0$. The clauses that define them ($\omega$ is the least limit ordinal; $L_0 = \emptyset$,
+$L_{\alpha+1}$ is the set of subsets of $L_{\alpha}$ definable with parameters, unions at limits; Tarski's clauses)
+are $\Delta_0$ in these sets. So $\mathrm{col}$ sends them to $\omega$, to $\langle L_{\alpha} : \alpha < \mathrm{col}(\beta)\rangle$
+and to the true satisfaction relations, and $\mathrm{col}(d) = L_{a_d}$ with $a_d = \mathrm{col}(\beta)$, a limit above $\omega$. Give
+each constant $c$ with ``$c \in d$'' true the value $\mathrm{col}(x)$, where $c$ denotes $x$. The remaining sentences of
+$\Theta$ are $\Delta_0$ with parameters in $\mathfrak A_0$, as each designated constant lies in a level, so they hold of the
+images. Every element of $L_{a_d}$ is $\mathrm{col}(x)$ for some $x \mathrel{E} d$, and $x$ is denoted by a constant. Finally
+$\mathrm{col}$ preserves ranks, and each ordinal $\alpha < a_d$ is an element of $L_{a_d}$ of rank $\alpha$; so if all labels
+are below $\gamma$, then $a_d \le \gamma$.
+
+(b) The interpretation is defined by recursion on the index of the constant. A proof from true premises has a true
+conclusion, so (i) holds; (ii) holds by the choice of the Henkin constants; (iii) holds because $x \in y$ implies that
+the rank of $x$ is below the rank of $y$; (iv) is assumed. The rank of an element of $L_{\beta}$ is below $\beta$.
+
+(c) The sentences $\theta_0, \dots, \theta_{n-1}$ mention only $c_0, \dots, c_{n-1}$, and the interpretation of a
+Henkin constant is determined by those of the constants of its sentence, which have smaller indices.
+\end{proof}
+
+\subsection{\texorpdfstring{$\Sigma^1_1$}{Sigma11} statements inside admissible levels}
+
+Let $b \ge \omega$ be a limit, $\vec p \in L_b$, $\varphi$ a formula with one unary predicate, and $f$ a bijection from
+$\omega$ onto $L_b$; put $E_f = \{(i, j) : f(i) \in f(j)\}$. Consider triples $(X, S, h)$ of a set $X \subseteq
+\omega$, a set $S$ of codes of pairs $(\chi, t)$, with $\chi$ a formula and $t$ a finite sequence of numbers, and a
+function $h : \omega \to \omega$, such that $S$ obeys Tarski's clauses for the structure $(\omega, E_f, X)$, where
+the clause for a universal formula is split into ``if $(\forall x\,\chi, t) \in S$ then $(\chi, t^\frown i) \in S$
+for every $i$'' and ``if $(\forall x\,\chi, t) \notin S$ then $(\chi, t^\frown h(m)) \notin S$, $m$ the code of
+$(\forall x\,\chi, t)$''; and $(\varphi, f^{-1}(\vec p)) \in S$. Each instance of these conditions mentions finitely
+many values of $h$, of $E_f$ and of the characteristic functions of $X$ and $S$. Let $Y_f$ be the tree on $\omega$ of
+the finite sequences that code the first $k$ values of these characteristic functions and of $h$, for some $k$, and
+violate no instance whose values are among them. Its infinite
+branches are exactly these triples.
+
+\begin{statement}\head{Lemma 8.3} Let $L_{\rho}$ be admissible and locally countable, and let $b$, $\vec p$ and
+$\varphi$ be as above with $b < \rho$. Then $\varphi(\vec p)$ holds about $L_b$ (for some predicate) if and only if
+$L_{\rho}$ satisfies: ``there is no pair of a bijection $f$ from $\omega$ onto $L_b$ and a rank function on the
+Kleene--Brouwer order of $Y_f$''.
+\end{statement}
+
+\begin{proof} $L_b$ is infinite and countable in $L_{\rho}$, so a bijection $f \in L_{\rho}$ from $\omega$ onto $L_b$
+exists. A predicate $R \subseteq L_b$ with $(L_b, \in, R) \models \varphi(\vec p)$ exists if and only if $Y_f$ has an
+infinite branch: from $R$ take $X = f^{-1}[R]$, $S$ the satisfaction relation of $(\omega, E_f, X)$ and $h$ choosing
+counterexamples; conversely $S$ is then the satisfaction relation of $(\omega, E_f, X)$, by induction on formulas, and
+$R = f[X]$ works. $Y_f$ is defined from $E_f$ by a $\Delta_0$ formula with the parameters $\omega$ and $L_{\omega}$, as
+in (L2), so $Y_f \in L_{\rho}$. If $Y_f$ is well-founded, its Kleene--Brouwer order is a well-order (Kechris, Section
+2.G) that is an element of $L_{\rho}$, and its rank function lies in $L_{\rho}$ by (L3); if $Y_f$ has an infinite
+branch, its Kleene--Brouwer order has no rank function. Whether $Y_f$ has a branch does not depend on $f$.
+\end{proof}
+
+\subsection{Names}
+
+A \emph{question} is a pair $(\varphi, \vec a)$ of a formula with one unary predicate and a tuple of \emph{names}.
+Names are terms built from $\mathrm{zero}$, $\mathrm{succ}(a)$, $\mathrm{lim}(\varphi, \vec a)$ and
+$\mathrm{sub}(g, \chi, \vec b)$; their values are defined by recursion: $\mathrm{zero}$ names $0$;
+$\mathrm{succ}(a)$ names the successor of the ordinal named by $a$; $\mathrm{lim}(\varphi, \vec a)$ names the least
+limit $b \ge \omega$ such that the values of $\vec a$ lie in $L_b$ and $\varphi$ of them holds about $L_b$;
+$\mathrm{sub}(g, \chi, \vec b)$ names $\{x \in L_{\gamma} : L_{\gamma} \models \chi(x, \vec r)\}$, where $g$ names
+$\gamma$ and $\vec b$ names $\vec r$. The \emph{stage} of a name with a value is the least $\gamma$ such that the
+values of the name and of its subterms lie in $L_{\gamma+1}$. The names of a question are \emph{solved} in $L_h$ if
+each of them has a value and stage below $h$. A \emph{witness level} for a question is a limit $b > \omega$ such that
+the values of its names lie in $L_b$ and $\varphi$ of them holds about $L_b$.
+
+\begin{statement}\head{Lemma 8.4} (a) For every $\gamma < \sigma$, every element of $L_{\gamma + 1}$ has a name of
+stage at most $\gamma$. (b) There is one formula $\mathrm{fml}(a, z)$ such that in every admissible locally countable
+$L_{\rho}$, $\mathrm{fml}(a, z)$ holds if and only if $a$ names $z$ with stage below $\rho$. (c) Hence for every
+$\beta < \sigma$ there is a formula $A_\beta(z)$ such that in every admissible locally countable $L_{\rho}$,
+$A_\beta(z)$ holds if and only if $z = \beta < \rho$.
+\end{statement}
+
+\begin{proof} (a) By induction on $\gamma$. Finite $\gamma$ and successor steps use $\mathrm{zero}$, $\mathrm{succ}$
+and $\mathrm{sub}$, and $\omega$ is named by $\mathrm{lim}$ applied to a formula that always holds. Let $\gamma$ be a
+limit with $\omega < \gamma < \sigma$. By the minimality of $\sigma$, $\gamma$ is not $\Sigma^1_1$-reflecting: some
+$\varphi(\vec p)$ with $\vec p \in L_{\gamma}$ holds about $L_{\gamma}$ and about no $L_b$ with $b < \gamma$ and $\vec
+p \in L_b$. By induction $\vec p$ have names of stage below $\gamma$, and $\mathrm{lim}$ applied to $\varphi$ and
+these names names $\gamma$, with stage $\gamma$. (b) $\mathrm{fml}(a, z)$ says that there is an assignment of values
+to the subterms of $a$ that obeys the clauses above and gives $a$ the value $z$; the clause for $\mathrm{lim}(\varphi,
+\vec a)$ says that $z \ge \omega$ is a limit with the values of $\vec a$ in $L_z$, that $\varphi$ of them holds about
+$L_z$, and that it holds about no $L_{b'}$ with $\omega \le b' < z$ a limit and the values of $\vec a$ in $L_{b'}$,
+each read through Lemma 8.3, which
+applies to the limits $b \ge \omega$ below $\rho$. (c) Let $a$ be a name of $\beta$ of stage at most $\beta$, by (a), and $A_\beta(z) =
+\mathrm{fml}(a, z)$. If $\rho > \beta$, it holds exactly for $z = \beta$. If $\rho \le \beta$, it holds for no $z$,
+since a value of stage below $\rho$ lies in $L_{\rho}$ and $\beta \notin L_{\rho}$.
+\end{proof}
+
+The condition on the stage in (b) is needed: if $g$ names an ordinal $\gamma \ge \rho$, the name
+$\mathrm{sub}(g, \bot)$, with $\bot$ a formula that never holds, has the value $\emptyset \in L_{\rho}$ but stage at
+least $\gamma$.
+
+\subsection{Witness searches}
+
+For a question $q = (\varphi, a_1, \dots, a_k)$ let $T_q$ be the Henkin search for the theory of standard form with
+level constants $d_0, d_1$, designated constants $z_1, \dots, z_k$, and the sentences: the axioms of KP and ``every set
+is countable'', relativised to $d_0$; ``$z_i \in d_0$'' and ``$z_i \in d_1$''; $\mathrm{fml}(a_i, z_i)$ relativised to
+$d_0$; and $\varphi(\vec z)$ relativised to $d_1$, with the predicate read as $P$. Call $q$ \emph{negative below
+$\lambda$} if there are no $h, b < \lambda$ such that $h$ is admissible, $L_h$ is locally countable, the names of $q$
+are solved in $L_h$, and $b$ is a witness level for $q$.
+
+\begin{statement}\head{Lemma 8.5} (a) A branch of $T_q$ with labels below $\gamma$ gives an admissible $h \le \gamma$
+with $L_h$ locally countable, in which the names of $q$ are solved, and a witness level $b \le \gamma$. (b) If
+$\gamma < \sigma$, $h < \gamma$ is admissible and $L_h$ locally countable, the names of $q$ are solved in $L_h$, and
+$b \le \gamma$ is a witness level, then $T_q$ has a branch with labels below $\gamma$. (c) If $q$ is negative below
+$\lambda$, then $T_q$ has no branch with labels below any $\zeta < \lambda$.
+\end{statement}
+
+\begin{proof} (a) Lemma 8.2 (a) reads $d_0$ as $L_h$ and $d_1$ as $L_b$ with $h, b \le \gamma$; the relativised
+sentences say that $L_h$ is admissible and locally countable, that the values of the $z_i$ are named by the $a_i$
+with stage below $h$ (Lemma 8.4 (b)), and that $\varphi$ of them holds about $L_b$. (b) Lemma 8.2 (b) with $d_0 =
+L_h$, $d_1 = L_b$, the $z_i$ the values of the names, and $R$ a predicate witnessing $\varphi$ about $L_b$: every
+sentence of the theory holds, so the nodes of all lengths form a branch, with labels below $\max(h, b) \le \gamma$.
+(c) follows from (a), since $h, b \le \zeta < \lambda$.
+\end{proof}
+
+\section{The lower bound: markers}
+
+A marker records an attempt to build, below a bound $\zeta$, admissible levels that hold a branch of $T_q$; by Lemma
+8.5 (a) such a branch would answer $q$. When $q$ is negative below some $\lambda > \zeta$, every attempt fails after
+finitely many steps, so the attempts form a well-founded tree whose Kleene--Brouwer order is a recursive dilator
+$M_{q,\zeta}$ (Lemma 9.2). In $W$, a negative answer is backed by elements of $M_{q,\zeta}$, read in a summand of
+$\Xi$, instead of by ordinals.
+
+Fix a recursive coding of questions. An entry of a search tree is coded by an ordinal: the symbols $0$ and $1$ by $0$
+and $1$, the label $\alpha$ by $2 + \alpha$. For a question $q$ and an ordinal $\zeta < \sigma$, let $\mathcal
+M_{q,\zeta}$ be the Henkin search for the theory of standard form with level constants $d_0, d_1, \dots$, designated
+constants $v_0, v_1, \dots$, and the sentences: KP and ``every set is countable'', relativised to each $d_r$; ``$d_r
+\in d_{r+1}$''; ``$v_r \in d_r$''; and ``no $z \in d_r$ satisfies $A_\zeta(z)$ in $d_r$''. Its side check: whenever
+the sentences ``$v_i$ is an ordinal'', ``$v_i = 0$'', ``$v_i = 1$'', ``$v_i \in v_{i'}$'' and ``$v_i = v_{i'}$''
+for $i, i' < r$ have been assigned, the assigned truth values are those of some assignment of ordinals to $v_0, \dots,
+v_{r-1}$, and the entries that such an assignment codes form a node of $T_q$. All such assignments code entries of the
+same form, which the truth values determine: $v_i$ codes $0$ or $1$ when ``$v_i = 0$'' or ``$v_i = 1$'' is true, and a
+label otherwise, with the labels ordered as the $v_i$. The level and designated constants are numbered $d_r =
+c_{j_r}$ and $v_r = c_{j_r + 1}$ with $1 \le j_0 < j_0 + 1 < j_1 < j_1 + 1 < \cdots$. Write $M_{q,\zeta} =
+D_{\mathcal M_{q,\zeta}}$.
+
+By Lemma 8.4 (c), an admissible locally countable level $L_{\rho}$ with $\rho > \zeta$ contains $\zeta$ and satisfies
+$A_\zeta(\zeta)$; so the last sentence says exactly that the levels have height at most $\zeta$.
+
+For admissible heights $h_0 < \dots < h_{s-1} < \sigma$ and $x_r \in L_{h_r}$, let $M(\vec h; \vec x)$ be the node
+of length $j_s$ of the completion (Lemma 8.2 (b), with no predicate) in which $d_r$ is $L_{h_r}$ and $v_r$ is $x_r$ for
+$r < s$. By Lemma 8.2 (c) it does not depend on the interpretation of the later designated constants.
+
+\begin{statement}\head{Lemma 9.1} Let $\zeta < \sigma$ be a limit of admissible ordinals. If $h_0 < \dots < h_{s-1} <
+\zeta$ are admissible, $x_r \in L_{h_r}$ codes an entry, and these entries form a node of $T_q$, then $M(\vec h;
+\vec x) \in M_{q,\zeta}(\mathrm{On})$, and its labels are below $h_{s-1}$ (there are none if $s = 0$).
+\end{statement}
+
+\begin{proof} The first $j_s$ sentences of the theory mention only $d_r$ and $v_r$ for $r < s$ and Henkin
+constants. They hold in $L_{\sigma}$: $\sigma$ is admissible, each $L_{h_r}$ is admissible and locally countable
+(Lemma 2.12), and $h_r < \zeta$. The side check holds: the truth values it reads are those of $x_0, \dots,
+x_{s-1}$, and every initial segment of a node of $T_q$ is a node.
+So Lemma 8.2 (b) applies, and the labels are ranks of elements of the levels $L_{h_r}$.
+\end{proof}
+
+\begin{statement}\head{Lemma 9.2} (Marker lemma.) Let $q$ be a question that is negative below $\lambda$, and let
+$\zeta < \lambda$ be a limit of admissible ordinals with $\zeta < \sigma$.
+\begin{enumerate}
+\item[(a)] $\mathcal M_{q,\zeta}$ has no infinite branch with ordinal labels. Hence $M_{q,\zeta}$ is a recursive
+  dilator, and it equals $D_n$ for infinitely many $n$.
+\item[(b)] If $M(\vec h; \vec x)$ is as in Lemma 9.1, $x_s$ codes an entry such that the entries coded by $x_0, \dots,
+  x_s$ form a node of $T_q$, and $\eta \le \zeta$ is a limit of admissible ordinals with $x_s < \eta$, and $h_{s-1} <
+  \eta$ if $s > 0$, then
+  there is an admissible $h_s < \eta$ above $x_s$ and above $h_{s-1}$ (if $s > 0$) such that $M(\vec h, h_s; \vec x, x_s)$ properly extends $M(\vec h;
+  \vec x)$. In particular it is smaller in $M_{q,\zeta}(\mathrm{On})$, and its labels are below $\eta$.
+\end{enumerate}
+\end{statement}
+
+\begin{proof} (a) A branch gives, by Lemma 8.2 (a), levels $L_{a_r}$ of heights at most $\zeta$ and values $v_r \in
+L_{a_r}$. The sentences that the side check reads are $\Delta_0$, so on the branch their truth values are those of
+these values; by the side check, the entries form an infinite branch of $T_q$, with labels below $\zeta < \lambda$
+because a label $\alpha$ is coded by $2 + \alpha < a_r$. This contradicts Lemma 8.5 (c). The tree is decidable
+because its checks are, so Lemma 8.1 applies. (b) Choose an admissible $h_s < \eta$ above $x_s$, and above
+$h_{s-1}$ if $s > 0$; it exists because $\eta$ is a limit of admissibles. Then
+$x_s \in L_{h_s}$, and Lemma 9.1 applies to $s + 1$. By Lemma 8.2 (c) the new node agrees with the old one up to
+length $j_s$, and it is longer because $j_{s+1} > j_s$. A proper extension is smaller in the Kleene--Brouwer order.
+\end{proof}
+
+\section{The lower bound: the tree \texorpdfstring{$W$}{W}}
+
+The tree $W$ interleaves two tracks. The \emph{level track} is the Henkin search for the theory of standard form with
+level constants $d_0, d_1, \dots$ and the sentences: KP and ``every set is countable'', relativised to each $d_r$;
+``$d_r \in d_{r+1}$''; and ``no $z \in d_r$ satisfies $A_\nu(z)$ in $d_r$''. On a branch the levels therefore have
+heights at most $\nu$ (Lemma 8.4 (c), using $\nu < \sigma$). Fix a primitive recursive sequence of \emph{rounds} $r =
+0, 1, \dots$: round $r$ carries a question $q_r$ and, if $r > 0$, a \emph{check} $(k_r, s_r)$, where $k_r < r$ and
+$s_r$ is a finite list of constants of the level track, such that every question is $q_r$ for infinitely many $r$ and every pair
+$(k, s)$ is $(k_r, s_r)$ for infinitely many $r > k$. A node of $W$ has at position $4n$ the entry of the level
+track for $\theta_n$, at position $4n + 2$ the \emph{marker entry} of round $n$, and the symbol $0$ at every odd
+position; these padding entries give the construction of Section 12 a symbol after every entry.
+
+The \emph{positive test} of round $r$ is the sentence ``$d_r$ contains a limit $b > \omega$ and values of the names of
+$q_r$, in the sense of $\mathrm{fml}$ in $d_r$, that lie in $L_b$, and $d_r$ satisfies the sentence of Lemma 8.3 for
+$\varphi$ and these values at $b$''. By Lemmas 8.3 and 8.4 (b), it holds on a branch exactly when the names of $q_r$
+are solved in $L_{a_r}$ and $L_{a_r}$ contains a witness level for $q_r$. It is one of the $\theta_n$, so its truth
+value is an entry of the level track.
+
+Let $s^-$ be $s$ without its last element. The check $(k, s)$ of round $r$ is \emph{eligible} if (0) the sentences
+that conditions (1) and (5) read are among $\theta_0, \dots, \theta_r$, (1) the positive test of round $k$ is
+false, (2) for each constant $c$ of $s$ some sentence ``$c \in d$'' among $\theta_0, \dots, \theta_r$, with $d$ a level
+constant, is true, (3) $s$ is empty or $(k, s^-)$ carries a marker at an earlier round, and (4) $(k, s)$ carries no
+marker at an earlier round. It \emph{passes} if (5) the truth values of the sentences ``$c$ is an ordinal'', ``$c =
+0$'', ``$c = 1$'', ``$c \in c'$'' and ``$c = c'$'' for $c, c'$ in $s$ are those of some assignment of ordinals to the
+constants of $s$, and the entries that such an assignment codes (Section 9) form a node of $T_{q_k}$; as in Section
+9, the truth values determine the form of these entries. On a branch, and in the completion of Section 12, the truth
+values are those of the values of the constants, so (5) says that these values are ordinals whose entries form a node
+of $T_{q_k}$. The marker entry of round $r$ is a label, the \emph{marker} of $(k_r, s_r)$, if $r > 0$ and the check
+is eligible and passes, and $0$ otherwise. The only further condition on markers is that the marker of $(k, s)$ is smaller than the
+marker of $(k, s^-)$ when $s$ is not empty.
+
+For example, let round $9$ carry the check $(2, (c))$ for one constant $c$; suppose that the check $(2, ())$ carries a
+marker at an earlier round, and that among $\theta_0, \dots, \theta_9$ the positive test of round $2$ is false, and
+``$c \in d_1$'', ``$c$ is an ordinal'', ``$c = 1$'' and ``$c = c$'' are true and ``$c = 0$'' and ``$c \in c$''
+are false. Conditions (0) to (4) hold, and these truth values are those of the ordinal $1$, which codes the symbol
+$1$. If the sequence $(1)$ is a node of
+$T_{q_2}$, the check passes and position $38$ carries a label. A later check $(2, (c, c'))$ can then carry a marker only
+below that label.
+
+\begin{statement}\head{Lemma 10.1} $W$ is a primitive recursive search tree. Its predicate compares labels only
+among labels of the level track and between the marker of a check $(k, s)$ and the marker of $(k, s^-)$.
+\end{statement}
+
+\begin{proof} Each condition is a finite check on the node, read from its form; the coding of questions, names and
+checks is primitive recursive. The second sentence lists the comparisons that the rules mention.
+\end{proof}
+
+\begin{statement}\head{Lemma 10.2} If $\nu < \sigma$, then $W$ has no infinite branch. Hence $D_W$ is a recursive
+dilator.
+\end{statement}
+
+\begin{proof} Take a branch. By Lemma 8.2 (a) its level track gives admissible levels $a_0 < a_1 < \dots$ with
+$L_{a_r}$ locally countable and $a_r \le \nu$. Let $\gamma = \sup_r a_r$; then $\omega < \gamma \le \nu < \sigma$, and
+$\gamma$ is a limit. We show that $\gamma$ is $\Sigma^1_1$-reflecting, contrary to the minimality of $\sigma$.
+
+Let $\varphi(\vec p)$ hold about $L_{\gamma}$ with $\vec p \in L_{\gamma}$. By Lemma 8.4 (a), $\vec p$ have names of
+stage below some $a_r$; pick a round $r' \ge r$ whose question $q$ is $\varphi$ with these names. Its names are solved
+in $L_{a_{r'}}$. If the positive test of $r'$ is true, $L_{a_{r'}}$ contains a witness level $b < \gamma$, and
+$\varphi(\vec p)$ holds about $L_b$. If it is false, Lemma 8.5 (b), with $h = a_{r'}$ and the witness level $\gamma$,
+gives a branch of $T_q$ with labels below $\gamma$. Its entries are coded by elements of the levels, hence by values of
+constants (Lemma 8.2 (a)). Let $s^{(0)}, s^{(1)}, \dots$ be lists of such constants for its initial segments, each
+extending the one before. By induction on $n$, the check $(r', s^{(n)})$ occurs at a round after the one at which
+$(r', s^{(n-1)})$ is marked and late enough that the sentences read by conditions (0) and (2) are among the first
+ones (for (2), a true sentence ``$c \in d$'' for each constant $c$ of $s^{(n)}$); there it is eligible and passes
+unless it is already marked, so it is marked. The markers then
+form an infinite strictly decreasing sequence of ordinals, which is impossible. So the positive case holds.
+
+By Lemma 8.1, $D_W$ is a recursive dilator.
+\end{proof}
+
+\section{The lower bound: clocks}
+
+Section 12 builds a descending sequence of nodes of $W$ along true levels of $L$. Each step chooses new levels, or a
+marker, below a bound: the \emph{clock} of the current node. Three properties are needed. The clock of the first node
+is below $\nu$ (Lemma 11.7). A clock below $\nu$ is a limit of admissible ordinals (Lemma 11.6), so new levels exist
+below it. The clock decreases from each node to the next (Lemma 11.5), so a question found negative below an earlier
+clock stays negative below the current one, and markers built below the current clock fit below the bounds fixed
+earlier.
+
+\subsection{Powers and frozen restrictions}
+
+\begin{statement}\head{Definition 11.1} For dilators $A$ and $B$, $(1+A)^B$ is the dilator whose value at $X$ is the
+set of finite lists $((b_1, a_1), \dots, (b_l, a_l))$ with $b_1 > \dots > b_l$ in $B(X)$ and $a_i \in A(X)$, ordered
+lexicographically with the pairs compared by $b$ first and then by $a$ (a proper initial segment is smaller). The
+support is the union of the supports of all $a_i$ and $b_i$.
+\end{statement}
+
+So $\operatorname{ot}(1+A)^B(X) = (1 + \operatorname{ot} A(X))^{\operatorname{ot} B(X)}$, the list standing for
+$\sum_i (1+A)^{b_i}\cdot(1 + a_i)$. This is Girard's exponentiation (Girard 1981, Definition 1.2.1 (iii)). An embedding
+of $B$ into $B'$ induces one of $(1+A)^B$ into $(1+A)^{B'}$.
+
+In Lemmas 11.2 to 11.6, $G$ is any dilator; from Lemma 11.7 on, $G = D_W\circ\Xi$. Let $e \in G(\mathrm{On})$, and
+let $m$ be a countable ordinal containing the support of $e$. The \emph{frozen restriction} $H = H_{e,m}$ is the
+dilator with
+\[ H(X) = \{ g \in G(m + X) : g < e \} , \]
+whose shapes record the shape of $g$ together with its values below $m$, and whose arguments are the values of $g$ at
+or above $m$, shifted down by $m$. For such a pair $i = (e, m)$, $m$ is its \emph{cut}, and its \emph{clock} is
+\[ C(i) = \psi\big(c_m + (1+\Xi)^{H_i + 1}\big), \qquad H_i = H_{e,m} , \]
+where $H_i + 1$ is $H_i + c_1$. A pair $j$ is a \emph{child} of $i$ if $e_j < e_i$, $m_i \le m_j$, and $m_j + m_j <
+C(i)$.
+
+\subsection{Comparison tools}
+
+\begin{statement}\head{Lemma 11.2} Let $f$ map $D(\mathrm{On})$ to $D'(\mathrm{On})$ so that $f$
+preserves comparisons and the support of $f(x)$ is contained in the support of $x$. Then $\psi(D) \le \psi(D')$.
+The same holds for a map defined on an initial segment $I$ of $D(\mathrm{On})$, for the terms $t$ with $\pi(t) \in I$.
+\end{statement}
+
+\begin{proof} Define $\tau(t)$ for $t \in T(D)$ by recursion on $\operatorname{rk}(t)$: if $\pi(t) = (s; \vec\xi)$ and
+$f(\pi(t)) = (s'; \xi_{i_1}, \dots, \xi_{i_l})$, put $\tau(t) = s'(\tau(t_{i_1}), \dots, \tau(t_{i_l}))$, where $t_i$ is
+the argument of $t$ of rank $\xi_i$. By induction on the larger of two ranks, $\tau$ preserves comparisons: the
+pattern of the arguments of $\tau(t)$ and $\tau(t')$ is the pattern of the selected ranks, so the comparison is that of
+$f(\pi(t))$ with $f(\pi(t'))$, which is that of $\pi(t)$ with $\pi(t')$, hence that of $t$ with $t'$. Each argument of
+$\tau(t)$ is the image of an argument of $t$, which is below $t$, so it is below $\tau(t)$; hence $\tau(t) \in T(D')$.
+So $\tau$ embeds $T(D)$ into $T(D')$. For the restricted form, $I$ is downward closed, so the recursion stays in $I$.
+\end{proof}
+
+\begin{statement}\head{Lemma 11.3} Let $w \le z$ be countable, and let $\Phi$ map $P_1(\mathrm{On})$ to
+$P_2(\mathrm{On})$ preserving comparisons, such that every element of the support of $\Phi(p)$ is either below $z$ or
+of the form $z + (u - w)$ for an element $u \ge w$ of the support of $p$. Then $\psi(c_w + P_1) \le \psi(c_z + P_2)$.
+\end{statement}
+
+\begin{proof} The terms of $T(c_w + P_1)$ are the $w$ constants, followed by the terms with a shape of $P_1$; an argument
+that is a constant can be recorded in the shape. This gives $\psi(c_w + P_1) = w + \psi(P_1')$, where $P_1'(X) = P_1(w + X)$
+with the values below $w$ as part of the shape, and likewise $\psi(c_z + P_2) = z + \psi(P_2')$. The map $\Phi$ induces a
+map from $P_1'(\mathrm{On})$ to $P_2'(\mathrm{On})$ that satisfies Lemma 11.2: values below $z$ become shape data, and a
+value $z + (u - w)$ is the shifted variable $u - w$. So $\psi(P_1') \le \psi(P_2')$, and $w \le z$.
+\end{proof}
+
+\subsection{Clock lemmas}
+
+\begin{statement}\head{Lemma 11.4} For every dilator $D$, countable $m$ and countable $w <
+\psi(c_m + (1+\Xi)^{D+1})$: $\psi(c_w + (1+\Xi)^D) < \psi(c_m + (1+\Xi)^{D+1})$.
+\end{statement}
+
+\begin{proof} Write $K = c_m + (1+\Xi)^{D+1}$ and let $\star$ be the element of arity $0$ of the summand $1$ of
+$D + 1$. The term $t$ of $T(K)$ of rank $w$ and its subterms mention finitely many elements of $\Xi$. Since $c_1 = D_n$
+for infinitely many $n$, $\Xi$ has elements $o < o'$ of arity $0$ in summands of larger index than all of these. Let
+$u_0 = ((\star, o))$ and $u_1 = ((\star, o'))$, elements of $(1+\Xi)^{D+1}$ with empty support. Whether an element of
+$K(\mathrm{On})$ is below $u_0$ depends only on its shape, so these shapes form an initial set $S$; the canonical
+argument of every subterm of $t$ is below $u_0$, so $t \in T(K{\restriction}S)$ by Lemma 2.9 (b) and $w <
+\psi(K{\restriction}S)$. Now:
+\begin{itemize}
+\item $\psi(c_w + (1+\Xi)^D)$ is at most $\psi(K{\restriction}S + (1+\Xi)^D)$: send the constant $y < w$ to the term of
+  $T(K{\restriction}S)$ of rank $y$, and a term with a shape of $(1+\Xi)^D$ to the same shape applied to the images of
+  its arguments. In both sums the terms of the first summand lie below those of the second, and two terms of the
+  second summand compare by the pattern of their arguments; so, by induction on the number of symbols, this map
+  preserves comparisons and maps $T(c_w + (1+\Xi)^D)$ into $T(K{\restriction}S + (1+\Xi)^D)$;
+\item this is less than $\psi(K{\restriction}S + (1+\Xi)^D + c_1)$, whose extra term of arity $0$ lies above all
+  others;
+\item the map that is the identity on $K{\restriction}S$, sends $p \in (1+\Xi)^D(\mathrm{On})$ to the list $u_0$
+  followed by $p$, and sends the constant to $u_1$, preserves comparisons and supports, so Lemma 11.2 gives
+  $\psi(K{\restriction}S + (1+\Xi)^D + c_1) \le \psi(K)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{statement}\head{Lemma 11.5} (Clock descent.) If $j$ is a child of $i$, then $C(j) < C(i)$.
+\end{statement}
+
+\begin{proof} Write $w = m_j$. \emph{Same cut.} Let $H_i^{(w)} = H_{e_i, w}$. An element below $e_j$ is below
+$e_i$, so $H_j \subseteq H_i^{(w)}$, and the added top of $H_j + 1$ can be sent to $e_j$ itself, whose support is
+below $w$ and which is therefore an element of arity $0$ of $H_i^{(w)}$ that lies above $H_j$. This is an
+embedding of $H_j + 1$ into $H_i^{(w)}$, so $C(j) \le \psi(c_w + (1+\Xi)^{H_i^{(w)}})$ by Lemma 2.9 (a).
+\emph{Cut raise.} Let $z = w + w$ and define the strictly increasing map
+\[ \kappa(v) = w + v \text{ for } v < w, \qquad \kappa(v) = z + (v - w) \text{ for } v \ge w . \] An element of $H_i^{(w)}$ is some $g < e_i$ in $G(w + X)$; its values are
+frozen values $f < w$ and values $w + v$ for its arguments $v$. Relabel the values of $g$ by $f \mapsto f$ for $f < w$
+and $w + v \mapsto m_i + \kappa(v)$; this is strictly increasing and fixes the support of $e_i$, which lies below
+$m_i$, so the result $g'$ is still below $e_i$ and is an element of $H_i$, whose arguments are $f - m_i$ for the
+frozen values $f \in [m_i, w)$, all below $z$, and $\kappa(v)$. Apply $\kappa$ to the values of the elements of $\Xi$
+as well. This maps $(1+\Xi)^{H_i^{(w)}}(\mathrm{On})$ to $(1+\Xi)^{H_i}(\mathrm{On})$, preserves comparisons, because comparisons in $G$ and
+in $\Xi$ are preserved when one strictly increasing map is applied to all values, and its new values are below $z$ or of the form $z + (v - w)$ with
+$v \ge w$. Lemma 11.3 gives $\psi(c_w + (1+\Xi)^{H_i^{(w)}}) \le \psi(c_z + (1+\Xi)^{H_i})$. \emph{Block.} $z < C(i)$ by the definition of a child, and Lemma 11.4 with $D = H_i$ gives $\psi(c_z
++ (1+\Xi)^{H_i}) < C(i)$.
+\end{proof}
+
+\begin{statement}\head{Lemma 11.6} Let $i = (e, m)$ be a pair as above with $\omega \le m$, and suppose some $t < e$ in
+$G(\mathrm{On})$ has support below $m$. (a) $\psi(c_u + \Xi) \le \psi(c_u + (1+\Xi)^{H_i})$ for every countable $u$.
+(b) $m < C(i)$, provided $m < \sigma$. (c) If $C(i) \le \nu < \sigma$, then $C(i)$ is a limit of admissible ordinals
+and $u + u < C(i)$ for every $u < C(i)$.
+\end{statement}
+
+\begin{proof} (a) $t$, whose values lie below $m$, is an element of $H_i$ of arity $0$, so $\xi \mapsto ((t, \xi))$ embeds $\Xi$ into
+$(1+\Xi)^{H_i}$. (b) Similarly with the top of $H_i + 1$: $m < m^+ \le \psi(c_m + \Xi) \le C(i)$ by Proposition 3.
+(c) Let $u < C(i)$; we may assume $u \ge \omega$. Then $u < \sigma$, so by Proposition 3, (a) and Lemma 11.4,
+$u^+ \le \psi(c_u + \Xi) \le \psi(c_u + (1+\Xi)^{H_i})$, which is below $C(i)$. And $u + u < u^+$.
+\end{proof}
+
+\begin{statement}\head{Lemma 11.7} Let $G = D_W\circ\Xi$, with $D_W$ as in Lemma 10.2, and let $i = (e, \omega)$ be
+a pair as above. Then $C(i) < \nu$.
+\end{statement}
+
+\begin{proof} We show that $c_\omega + (1+\Xi)^{H_i+1}$ embeds into $F'\circ\Xi$ for a recursive dilator $F'$; then
+$C(i) \le \psi(F'\circ\Xi) < \nu$ by Lemmas 2.9 (a) and 2.10 (b).
+
+\emph{The exponent.} Write $J = c_\omega + \mathrm{Id}$, so that $G(\omega + X) = (G\circ J)(X)$. Whether an element
+of $(G\circ J)(\mathrm{On})$ is below $e$ depends only on its shape, because the support of $e$ lies below $\omega$;
+so $H_i$ is the restriction of $G\circ J = D_W\circ(\Xi\circ J)$ to an initial set of shapes. By Section 2.3, $\Xi\circ
+J = \sum_n (D_n\circ J)$. From $n$ one can compute the index $n^*$ of a program that computes $D_n\circ J$ from the
+$n$-th function, with $n^* < (n+1)^*$. If $D_n$ is nonempty, the $n$-th function is total and computes a dilator, so
+$D_{n^*} = D_n\circ J$; if $D_n$ is empty, so is $D_n\circ J$. Hence $(n, s) \mapsto (n^*, s)$ is an embedding of
+$\Xi\circ J$ into $\Xi$, and it induces an embedding of $D_W\circ(\Xi\circ J)$ into $D_W\circ\Xi$ (Section 2.3). As composition is associative (Section 2.3),
+$H_i$ embeds into $D_W\circ\Xi$, and $H_i + 1$ into $D_W\circ\Xi + c_1 = (D_W + c_1)\circ\Xi$.
+
+\emph{The power.} Let $E$ embed into $F\circ\Xi$ with $F$ recursive. An element of $(1+\Xi)^E(X)$ is a list of pairs
+$(b, a) \in E(X)\times\Xi(X)$ that strictly decreases in the order comparing $b$ first. Send $b$ to its image in
+$(F\circ\Xi)(X)$, the first summand of $Y = (F + \mathrm{Id})(\Xi(X))$, and $a$ to the copy of $a$ in the second
+summand. The pair $(b, a)$ then becomes the element $(a, b)$ of $(\mathrm{Id}\cdot\mathrm{Id})(Y)$ (Examples 2.2
+(4)), and a strictly decreasing list of elements of a linear order $Z$ is an element of $(1+c_1)^{\mathrm{Id}}(Z)$
+(Definition 11.1). These maps preserve comparisons and supports and commute with relabelling the ordinals, so they
+are induced by maps of shapes and give an embedding of $(1+\Xi)^E$ into $F'\circ\Xi$, where $F' =
+(1+c_1)^{\mathrm{Id}}\circ(\mathrm{Id}\cdot\mathrm{Id})\circ(F + \mathrm{Id})$ is recursive. Take $E = H_i + 1$ and
+$F = D_W + c_1$; since $c_\omega = c_\omega\circ\Xi$, $c_\omega + (1+\Xi)^{H_i+1}$ embeds into $(c_\omega +
+F')\circ\Xi$, and $c_\omega + F'$ is recursive.
+\end{proof}
+
+\begin{statement}\head{Corollary 11.8} There is no infinite sequence of pairs $i_0, i_1, \dots$ such that $i_0$ has
+cut $\omega$ and $i_{n+1}$ is a child of $i_n$ for every $n$.
+\end{statement}
+
+\begin{proof} By Lemma 11.5, $C(i_0) > C(i_1) > \cdots$ would be an infinite descending sequence of ordinals.
+\end{proof}
+
+\section{The lower bound: the descent}
+
+We now build the sequence that Corollary 11.8 excludes.
+
+\begin{statement}\head{Lemma 12.1} Let $x$ be a node of $W$ whose level labels are ordinals and whose markers are
+elements of $\Xi(\mathrm{On})$, such that each marker is below the marker of the parent check. Reading the level labels
+as elements of a summand $D_{n_0} = \mathrm{Id}$ of $\Xi$, $x$ is an element of $(D_W\circ\Xi)(\mathrm{On})$, and a proper
+extension of such a node is a smaller element.
+\end{statement}
+
+\begin{proof} By Lemma 10.1, $W$ reads only comparisons among level labels, which are the comparisons of the ordinals,
+and between a marker and its parent's marker, which hold by assumption. The comparisons between a level label and a
+marker are decided by the summand indices and are not read. The order of $D_W\circ\Xi$ is the Kleene--Brouwer order
+on such nodes.
+\end{proof}
+
+\textbf{The walk.} Fix $n_0$ with $D_{n_0} = \mathrm{Id}$. Suppose that admissible heights $a_0 < \dots < a_{N-1}$
+below $\sigma$ have been chosen for the level constants $d_0, \dots, d_{N-1}$, and markers in $\Xi(\mathrm{On})$ for some
+rounds. The \emph{walked sequence} has at position $4n$ the entry of $\theta_n$ in the completion of Lemma 8.2 (b) for
+the level track, with $d_m$ read as $L_{a_m}$, no predicate, and the label of a true sentence ``$c \in d$'' read as the
+element $(n_0, \operatorname{rk}(x))$ of $\Xi(\mathrm{On})$, where $c$ denotes $x$; at position $4r + 2$ the chosen
+marker of round $r$ if its check is eligible and passes, and $0$ otherwise; and $0$ at odd positions. The entry of
+$\theta_n$ is defined once the level constants among $c_0, \dots, c_n$ have chosen heights, whether or not $\theta_n$
+mentions them, since the Henkin constants among $c_0, \dots, c_n$ may depend on them. Read the other level constants
+as any limit levels below $\sigma$; by Lemma 8.2 (c) the entry does not depend on them. Lemma 8.2 (b) applies at
+length $n + 1$, because the first $n + 1$ sentences of the theory mention only $c_0, \dots, c_n$ and hold:
+$L_{\sigma}$ satisfies KP and $V = L$, each $L_{a_m}$ is admissible and locally countable (Lemma 2.12), $a_m <
+a_{m+1}$, and $a_m \le \nu$, so that no $z \in L_{a_m}$ satisfies $A_\nu(z)$ there (Lemma 8.4 (c)). So the entries
+before a position are determined once the heights and markers that they read are chosen. With markers as in Lemma 12.3, each initial segment of the
+walked sequence is a node of $W$, which Lemma 12.1 reads as an element of $(D_W\circ\Xi)(\mathrm{On})$.
+
+A \emph{state} consists of an odd length $\ell$ such that the entries before position $\ell$ are determined; a limit
+ordinal $\mu$ above all chosen heights, of levels and inside markers; and the clock $C = C(e, \mu)$, where $e$ is the
+node of length $\ell$. Its \emph{next position} is $\ell + 1$. For a level $a_k$, let $\lambda_k$ be the clock of the
+state at which $a_k$ was chosen. The state satisfies the \emph{invariant} if $C \le \nu$ and:
+\begin{enumerate}
+\item[(J1)] for each round $k < N$: $\lambda_k > C$, and either the positive test of round $k$ is true or $q_k$ is
+  negative below $\lambda_k$;
+\item[(J2)] for each round $k$ with a marker there are a limit of admissible ordinals $\zeta_k$ with $C \le \zeta_k <
+  \lambda_k$ and an index $n_k$ with $D_{n_k} = M_{q_k,\zeta_k}$, such that the marker of each marked check $(k, s)$
+  is $(n_k, M(\vec h_s; \vec x_s))$, where $\vec x_s$ lists the values of the constants of $s$ and $\vec h_s$ is a
+  sequence of admissible heights below $\mu$, as in Lemma 9.1 with $\zeta = \zeta_k$, with $\vec h_{s^-}$ an initial
+  segment of $\vec h_s$.
+\end{enumerate}
+
+In a state, the node of length $\ell + 1$ adds the padding symbol $0$ to $e$; it is an element below $e$ whose support,
+that of $e$, lies below $\mu$. So Lemma 11.6 applies to the pair $(e, \mu)$, and if $C \le \nu < \sigma$, then $C$ is a
+limit of admissible ordinals and $u + u < C$ for every $u < C$.
+
+\begin{statement}\head{Lemma 12.2} Let $C \le \sigma$ be a limit of admissible ordinals, $\mu < C$, and $q$ a
+question. Either there is an admissible $a \in (\mu, C)$ such that the names of $q$ are solved in $L_a$ and $L_a$
+contains a witness level for $q$, or $q$ is negative below $C$.
+\end{statement}
+
+\begin{proof} If $q$ is not negative below $C$, there are $h, b < C$ as in the definition; any admissible $a$ with
+$\max(\mu, h, b) < a < C$ contains $b$ and solves the names because it extends $L_h$, and $L_a$ is locally countable
+(Lemma 2.12). Such $a$ exists because $C$ is a limit of admissibles.
+\end{proof}
+
+\begin{statement}\head{Lemma 12.3} Let a state with the invariant and clock $C$ be given, with $\nu < \sigma$, whose next
+position is the marker position of a round whose check $(k, s)$ is eligible and passes. Then there is a marker for
+$(k, s)$ as in (J2), with $\zeta_k = C$ if $s$ is empty, below the marker of $(k, s^-)$ if $s$ is not empty, and with
+its heights below $C$.
+\end{statement}
+
+\begin{proof} By (1) the positive test of round $k$ is false, so by (J1) $q_k$ is negative below $\lambda_k > C$, and
+$C$ is a limit of admissible ordinals with $C \le \nu < \sigma$. If $s$ is empty, put $\zeta_k = C$. By Lemma 9.2 (a)
+there is $n_k$ with $D_{n_k} = M_{q_k,\zeta_k}$, and the marker is $(n_k, M(;))$, which lies in
+$M_{q_k,\zeta_k}(\mathrm{On})$ by Lemma 9.1 with no heights. If $s$ is not empty, let $x$ be the value of the last
+constant of $s$; by (2) it lies in a chosen level, so $x < \mu$. By (J2) the marker of $(k, s^-)$ is $(n_k, M(\vec h;
+\vec x))$ with heights below $\mu$ and $C \le \zeta_k < \lambda_k$, and by (5) the entries coded by $\vec x$ and $x$
+form a node of $T_{q_k}$. Lemma 9.2 (b), with $\eta = C$, gives an admissible $h < C$ such that $M(\vec h, h; \vec x,
+x)$ properly extends $M(\vec h; \vec x)$; so $(n_k, M(\vec h, h; \vec x, x))$ is below the marker of $(k, s^-)$, and
+its labels are below $h$.
+\end{proof}
+
+\begin{statement}\head{Proposition 12.4} $\sigma \le \nu$.
+\end{statement}
+
+\begin{proof} Suppose $\nu < \sigma$. \emph{Root.} Let $e$ be the node of length $1$. Its entry is the truth value of
+$\theta_0$, which mentions no constant, so $e$ has empty support. The state with $\ell = 1$, no levels, no markers,
+$\mu = \omega$ and $C = C(e, \omega)$ satisfies the invariant: (J1) and (J2) are vacuous, and $C < \nu$ by Lemma 11.7.
+
+\emph{Step.} Let a state $i = (\ell, \mu, C)$ with the invariant be given. If its next position is $4n$ and some
+level constant among $c_0, \dots, c_n$ has no chosen height, choose the heights of all such level constants in
+increasing order of index; these are $d_k$ for $N \le k < N'$, as level constants are numbered in order of index.
+Choose $a_k$ by Lemma 12.2 for the question $q_k$, with the clock $C$ and with $\mu$ replaced by a limit at least
+$\mu$ and above the heights already chosen in this step, which lies below $C$ because $C$ is a limit of admissible
+ordinals (in the second case of Lemma 12.2, take any admissible $a_k$ in that interval). If
+the next position is the marker position of a round whose check is eligible and passes, choose the marker by Lemma
+12.3. Otherwise choose nothing. All new heights are below $C$; let $\mu' \ge \mu$ be a limit above them with $\mu' +
+\mu' < C$, and let $e'$ be the node of length $\ell + 2$. It properly extends $e$, so $e' < e$ (Lemma 12.1), and $j =
+(e', \mu')$ is a child of $i$. By Lemma 11.5, $C(j) < C \le \nu$. (J1) holds at $j$: a level chosen in this step has
+$\lambda = C > C(j)$, and its positive test is true or, by Lemma 12.2, its question is negative below $C$; every
+earlier $\lambda_k$ exceeds $C$. (J2) holds at $j$: every $\zeta_k$ is at least $C > C(j)$; a $\zeta_k$ set in this
+step equals $C$, and $C < \lambda_k$ because $a_k$ was chosen at an earlier state, at the latest in the step for the
+position of the positive test of round $k$, which comes before the marker position.
+
+Iterating the step gives an infinite sequence of pairs, each a child of the one before, starting at cut $\omega$.
+This contradicts Corollary 11.8. Hence $\sigma \le \nu$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1] $\nu \le \sigma$ by Theorem 2 and Lemma 2.10 (a), and $\sigma \le \nu$ by Proposition
+12.4.
+\end{proof}
+
+\section{Remarks and questions}
+
+\textbf{Where infinite shape sets are used.} The search trees of Sections 8 to 10 have arbitrarily long nodes
+without labels, so $D_T(0)$ is infinite; the dilators $M_{q,\zeta}$ and $D_W$ are recursive in the sense of
+Definition 2.3 but not in Girard's. We do not know whether Theorem 1 holds for the sum of Girard's recursive dilators,
+in which $D(n)$ is finite.
+
+\textbf{The bound one outer dilator at a time.} The proof of Theorem 2 names $F$ by an index; the outer $\Xi$ has no index, and the
+set of indices of recursive dilators is $\Pi^1_2$-complete (Girard, Volume II, Annex 11.B).
+
+\textbf{More compositions.} An ordinal $\kappa$ is \emph{$\Sigma^1_1$-reflecting onto} a class $X$ of ordinals if
+every $\Sigma^1_1$ statement with parameters in $L_{\kappa}$ that holds about $L_{\kappa}$ holds about some
+$L_{\beta}$ with $\beta < \kappa$ in $X$ that contains the parameters. Let $R_0$ be the class of
+$\Sigma^1_1$-reflecting ordinals above $\omega$, let $R_{n+1}$ be the class of ordinals above $\omega$ that are
+$\Sigma^1_1$-reflecting onto $R_n$, and let $\rho_n$ be the least element of $R_n$. So $\rho_0 = \sigma$, and
+$\rho_1$ is the least ordinal that is $\Sigma^1_1$-reflecting onto the $\Sigma^1_1$-reflecting ordinals. Let
+$\rho_1'$ be the least $\Sigma^1_1$-reflecting ordinal above $\rho_1$.
+
+\begin{statement}\head{Question 13.1} For which countable ordinals $\alpha \ge \rho_1'$ is $\psi(c_\alpha +
+\Xi\circ\Xi)$ the least $\Sigma^1_1$-reflecting ordinal above $\alpha$?
+\end{statement}
+
+For every countable $\alpha$, $\psi(c_\alpha + \Xi\circ\Xi)$ is at most the least $\Sigma^1_1$-reflecting ordinal
+above $\alpha$, with equality when $\omega \le \alpha < \rho_1'$; both are proved in Lean, not here. For $\alpha <
+\sigma$ the value $\sigma$ also follows from the upper bound and Theorem 1, since $\psi(c_\alpha + \Xi\circ\Xi) \ge
+\psi(\Xi\circ\Xi)$ by Lemma 2.9 (a). The question is the analogue, one composition higher, of Proposition 3, which
+the lower bound of Sections 8 to 12 uses.
+
+\textbf{Other values.} The following values are stated for comparison and are not proved here. Each is a theorem
+in Lean for the definitions of Section 2, except where the row says otherwise.
+
+\begin{center}\begin{tabular}{p{0.30\linewidth}p{0.62\linewidth}}
+\toprule
+Dilator & $\psi$ \\
+\midrule
+$\Xi$ & $\omega_1^{\mathrm{CK}}$ \\
+$c_u + \Xi$, $u < \sigma$ & the least admissible ordinal above $u$ \\
+$c_\sigma + \Xi$ & the supremum of the order types of the well-orderings of subsets of $L_{\sigma}$ that are
+$\Sigma_1$-definable over $L_{\sigma}$ without parameters: the parameter-free $\delta$ at $\sigma$ of \emph{Where
+the parameter-free $\delta$ first exceeds Girard's $\Xi_1$} \\
+$\Xi\circ\Xi$ & $\sigma$ (Theorem 1) \\
+$c_\alpha + \Xi\circ\Xi$, $\alpha$ countable & at most the least $\Sigma^1_1$-reflecting ordinal above $\alpha$,
+and equal to it for $\omega \le \alpha < \rho_1'$; equal to $\sigma$ for $\alpha < \sigma$. Expected not to equal it
+for all $\alpha$ (Question 13.1) \\
+$\Xi\circ\Xi\circ\Xi$ & $\rho_1$ \\
+$\Xi\circ\dots\circ\Xi$, $n + 2$ factors & Lean proves only: at most $\rho_n$. Equal to $\rho_n$ for $n = 0, 1$ (the
+rows for $\Xi\circ\Xi$ and $\Xi\circ\Xi\circ\Xi$); not known for $n \ge 2$. Also $\rho_n < \rho_{n+1}$, and every $\rho_n$ is at most the least
+$\kappa$ such that $L_{\kappa}$ is $\Sigma_1$-elementary in $L_{\kappa^+ + 1}$ \\
+\bottomrule
+\end{tabular}\end{center}
+
+\section{Verification status}
+
+Theorem 1 is formalised in Lean 4 with Mathlib for the definitions of Section 2, with no hypothesis; the
+axiom report lists only the three standard axioms of Lean with classical logic. The Lean proof passes through
+counterparts of Theorem 2, Proposition 3 with equality, and Proposition 12.4. The Lean sources are not published with
+this version, so a reader cannot yet rerun the check. Lean defines $\psi$ by the term model of Definition 2.5; its
+identification with the $1$-fixed point of Freund and Rathjen (after Lemma 2.7) is not formalised. An AI model from a
+different family compared the definitions in the Lean statement with the standard notions, without reading the proofs.
+
+The written proofs are not checked by a person; an AI referee from a different model family has read them. Sections 3
+to 6 follow the Lean proof closely. Sections 8 to 12 follow it only in outline and use their own codings, so their
+written form has been checked by the referee alone. Cited results: Girard,
+Volume II, Theorem 11.B.6 and Corollary 11.B.7, and Girard 1981, Theorem 2.3.12; Ressayre, Theorems III.5 and III.10
+and Facts 1 and 2; Freund and Rathjen for Fact 2.6; and Lemmas 2.3 and 3.3 of \emph{Where the parameter-free $\delta$
+first exceeds Girard's $\Xi_1$}, which are proved there. Girard's Volume II and Ressayre's paper were read in a
+manuscript copy and a scanned copy; the locators in Barwise, Devlin, Chang and Keisler, and Kechris were not checked
+against the books. A specialist should check the transfer of Ressayre's reflection theorem to levels of $L$ in Lemma
+7.3, the gluing of certificates in Lemma 5.2 (b), Lemma 8.2 (a), the layout of $W$ with its use in Lemma 10.2 and
+Section 12, and the cut raise in the proof of Lemma 11.5. Novelty is not established (Section 1).
+
+\section*{References}
+
+\begin{itemize}
+\item J. Barwise, \emph{Admissible Sets and Structures}, Springer, 1975 (Chapters I--II).
+\item C. C. Chang and H. J. Keisler, \emph{Model Theory}, third edition, North-Holland, 1990 (Section 2.1).
+\item K. J. Devlin, \emph{Constructibility}, Springer, 1984 (Chapter II).
+\item A. Freund and M. Rathjen, Well ordering principles for iterated $\Pi^1_1$-comprehension, arXiv:2112.08005
+  (Definition 1.4, Sections 2 and 3).
+\item J.-Y. Girard, $\Pi^1_2$-logic, part 1: dilators, \emph{Annals of Mathematical Logic} 21 (1981), 75--219
+  (Definition 1.2.1, Theorem 2.3.12).
+\item J.-Y. Girard, \emph{Proof Theory and Logical Complexity}, volume II, manuscript, 1982 (Definition 8.2.23;
+  Definition 11.B.4, Theorem 11.B.6 and Corollary 11.B.7, pp.~341--344; Theorem 11.C.9 and Remark 11.C.2).
+\item A. S. Kechris, \emph{Classical Descriptive Set Theory}, Springer, 1995 (Section 2.G).
+\item J.-P. Ressayre, Bounding generalized recursive functions of ordinals by effective functors; a complement to
+  the Girard theorem, in J. Stern (ed.), \emph{Proceedings of the Herbrand Symposium, Logic Colloquium '81},
+  North-Holland, 1982, 251--279 (Theorem III.5; Facts 1 and 2 and Theorem III.10, pp.~267--268).
+\item \href{https://waffle3z.github.io/math/next-closure-point.html}{Where the parameter-free $\delta$ first exceeds
+  Girard's $\Xi_1$}, waffle3z.github.io/math (Lemmas 2.3 and 3.3).
+\end{itemize}
+
+\end{document}
